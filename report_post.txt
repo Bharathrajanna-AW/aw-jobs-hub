@@ -1,12 +1,12 @@
 📊 What India's top employers are hiring for: December 2026
 
-I looked at 8,003 open roles from 212 companies' official career pages (as of 02 Dec 2026).
+I looked at 7,986 open roles from 212 companies' official career pages (as of 03 Dec 2026).
 
-🔥 Most-asked skills: Communication 35% · Python 25% · DevOps 22% · Cloud 20% · SQL 18%
-🎓 Freshers: 702 open roles. Most openings at Bosch, Maersk, Micron.
+🔥 Most-asked skills: Communication 35% · Python 24% · DevOps 22% · Cloud 19% · SQL 18%
+🎓 Freshers: 696 open roles. Most openings at Bosch, Maersk, Deutsche Bank.
    Skills freshers are asked for: Communication, Excel, Python, Supply Chain
-📍 Most jobs: Bengaluru (3,645), Hyderabad (1,170), Pune (798), Mumbai (727)
-📈 Rising since November: Excel (+1.0 pts), Power BI (+0.8 pts), PowerPoint (+0.7 pts)
+📍 Most jobs: Bengaluru (3,590), Hyderabad (1,166), Pune (838), Mumbai (734)
+📈 Rising since November: Accounting (+0.8 pts), Excel (+0.7 pts), Risk & Compliance (+0.7 pts)
 
 Full report, by career track and city (free): https://jobs.analyticswallah.com/report?src=linkedin-report
 
