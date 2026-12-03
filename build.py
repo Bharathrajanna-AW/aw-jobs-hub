@@ -450,6 +450,17 @@ def write_report_post(free, hub):
 # Plain rules, no AI: skills count most, then experience, city and preferred role. Personal details go from
 # Supabase to Supabase only; nothing about members is ever written to the files in this repository.
 AGENT_KEEP, AGENT_DAYS, AGENT_MIN = 20, 15, 40
+JD_BY_KEY = {}   # company+title -> short job-description excerpt, for AW Students' "Tailor my resume" (only the agent's picks get it)
+JD_HEAD = re.compile(r"(requirements?|qualifications?|what you('ll| will)? (need|bring)|who you are|must[- ]haves?|skills (and|&) experience|skills required|you (will )?have|about you|eligibility|what we('re| are) looking for)\b", re.I)
+def jd_excerpt(desc, n=1500):
+    t = re.sub(r"\s+", " ", str(desc or "")).strip()
+    if not t: return ""
+    m = JD_HEAD.search(t, 120)
+    if m and m.start() < len(t) - 200:   # the role summary, then the requirements part
+        out = t[:380].rsplit(" ", 1)[0] + " … " + t[m.start():m.start() + n - 400]
+    else: out = t[:n]
+    if len(out) >= n - 420: out = out.rsplit(". ", 1)[0] + "."
+    return out
 BAND_YEARS = {"i": (0, 1), "f": (0, 1), "1": (1, 3), "3": (3, 5), "5": (5, 10), "10": (10, 15), "15": (15, 20), "20": (20, 45)}
 AGENT_CITY = {k: rx for k, _, rx in REPORT_CITIES}
 
@@ -498,8 +509,12 @@ def run_job_agent(st, public, early):
     key = os.environ.get("SUPABASE_SERVICE_KEY", "").strip()
     if not key or not st.get("supabase_url"): print("Job agent: skipped (no Supabase secret key)"); return None
     sb = SB(st["supabase_url"], key)
+    def has_col(table, col):   # the new columns exist only after the "funnel" SQL step has been run in Supabase
+        try: sb.call("GET", f"{table}?select={col}&limit=1"); return True
+        except Exception: return False
+    HAS_JD, HAS_STATS = has_col("matches", "jd"), has_col("profiles", "agent_stats")
     members = {(m.get("email") or "").strip().lower() for m in sb.all("members?select=email")}
-    people = [p for p in sb.all("profiles?select=id,email,skills,exp_years,pref_cities,pref_roles,agent_on&agent_on=is.true")
+    people = [p for p in sb.all("profiles?select=id,email,skills,exp_years,pref_cities,pref_roles,agent_on,agent_updated" + (",agent_stats" if HAS_STATS else "") + "&agent_on=is.true")
               if (p.get("email") or "").strip().lower() in members]
     rd = int(st.get("recent_days", 90) or 0); rcut = (NOW - timedelta(days=rd)).strftime("%Y-%m-%d") if rd > 0 else ""
     pool = {j["id"]: dict(j, early=False) for j in public if not rcut or not j["posted"] or j["posted"] >= rcut}
@@ -512,7 +527,7 @@ def run_job_agent(st, public, early):
     seen_row = sb.call("GET", "snapshots?select=data&id=eq.agent_seen") or []
     seen = (seen_row[0]["data"] if seen_row else {}) or {}
     expire = (NOW - timedelta(days=AGENT_DAYS)).strftime("%Y-%m-%d")
-    ids = {p["id"] for p in people}; rows, drop, new_total, matched, new_by = [], {}, 0, 0, {}
+    ids = {p["id"] for p in people}; rows, drop, new_total, matched, new_by, stats_by = [], {}, 0, 0, {}, {}
     for p in people:
         mine_old = old.get(p["id"], {}); done = seen.get(p["id"], {})
         for jid, d in mine_old.items():
@@ -529,7 +544,23 @@ def run_job_agent(st, public, early):
             if jid not in mine_old: new_total += 1; new_by.setdefault(p["id"], []).append({"title": j["title"], "company": j["company"], "score": sc})
             rows.append({"user_id": p["id"], "job_id": jid, "score": sc, "reason": why, "have": have, "missing": missing,
                          "title": j["title"], "company": j["company"], "location": j.get("location", ""), "vertical": j.get("vertical", ""),
-                         "level": j.get("level", ""), "posted": j.get("posted", ""), "url": j.get("url", ""), "early": j["early"], "found_on": found})
+                         "level": j.get("level", ""), "posted": j.get("posted", ""), "url": j.get("url", ""), "early": j["early"], "found_on": found,
+                         **({"jd": JD_BY_KEY.get(norm(j["company"], j["title"]), "")} if HAS_JD else {})})
+        if HAS_STATS:   # the student's funnel: every role the agent has read for them, and every pick it has made
+            fs0 = dict(p.get("agent_stats") or {})
+            if fs0.get("last") != TODAY:
+                fresh_today = sum(1 for x in pool.values() if x.get("firstSeen") == TODAY)
+                new_here = [c for c in keep if c[2] not in mine_old]
+                if fs0.get("since"):   # every later day: add today's new roles and today's new picks
+                    fs1 = {"since": fs0["since"], "read": int(fs0.get("read") or 0) + fresh_today, "picked": int(fs0.get("picked") or 0) + len(new_here),
+                           "worth": int(fs0.get("worth") or 0) + sum(1 for c in new_here if c[0] >= 70), "days": int(fs0.get("days") or 0) + 1}
+                else:                  # first day: start from the agent's own history, so the funnel isn't empty
+                    started = str(p.get("agent_updated") or TODAY)[:10]
+                    fs1 = {"since": min(started, TODAY), "read": len(pool), "picked": len(set(done) | set(mine_old) | keep_ids),
+                           "worth": sum(1 for c in keep if c[0] >= 70), "days": 1}
+                fs1.update(last=TODAY, today_read=len(pool), today_new=len(new_here))
+                fs1["read"] = max(fs1["read"], fs1["picked"])
+                stats_by[p["id"]] = fs1
         gone = [jid for jid in mine_old if jid not in keep_ids]      # weaker, closed or expired
         if gone: drop[p["id"]] = gone
         if keep: matched += 1
@@ -542,8 +573,33 @@ def run_job_agent(st, public, early):
     for k in range(0, len(rows), 500):
         sb.call("POST", "matches?on_conflict=user_id,job_id", rows[k:k+500], prefer="resolution=merge-duplicates,return=minimal")
     sb.call("POST", "snapshots?on_conflict=id", [{"id": "agent_seen", "data": {u: v for u, v in seen.items() if v}}], prefer="resolution=merge-duplicates,return=minimal")
+    for uid, fs1 in stats_by.items():
+        try: sb.call("PATCH", f"profiles?id=eq.{uid}", {"agent_stats": fs1}, prefer="return=minimal")
+        except Exception as e: print("  ! funnel numbers not saved for one student:", repr(e)[:100])
+    if not HAS_JD or not HAS_STATS: print("Job agent: run the funnel SQL step in Supabase to switch on resume tailoring excerpts and funnel numbers")
     print(f"Job agent: {len(people)} AW Students with the agent on, {matched} matched, {new_total} new matches today")
     return {"people": len(people), "matched": matched, "new": new_total, "new_by": new_by}
+
+def sync_job_texts(st, jobs):
+    """Keeps a members-only copy of each open job's description excerpt. Adds new jobs, removes closed ones."""
+    key = os.environ.get("SUPABASE_SERVICE_KEY", "").strip()
+    if not key or not st.get("supabase_url"): return "skipped (no Supabase secret key)"
+    sb = SB(st["supabase_url"], key)
+    try: sb.call("GET", "job_texts?select=id&limit=1")
+    except Exception: return "off (run the funnel SQL step in Supabase to switch it on)"
+    want = {}
+    for j in jobs:
+        jd = JD_BY_KEY.get(norm(j["company"], j["title"]), "") if j.get("id") else ""
+        if jd: want[j["id"]] = jd
+    if len(want) < 500: return f"skipped today (only {len(want)} descriptions read)"   # a bad day for the job sites: keep yesterday's copy
+    have = {r["id"] for r in sb.all("job_texts?select=id")}
+    new = [{"id": k, "jd": v, "updated": TODAY} for k, v in want.items() if k not in have]
+    gone = sorted(k for k in have if k not in want)
+    for i in range(0, len(new), 300):
+        sb.call("POST", "job_texts?on_conflict=id", new[i:i + 300], prefer="resolution=merge-duplicates,return=minimal")
+    for i in range(0, len(gone), 80):
+        sb.call("DELETE", f"job_texts?id=in.({','.join(gone[i:i + 80])})", prefer="return=minimal")
+    return f"{len(new)} added, {len(gone)} closed ones removed, {len(want)} kept"
 
 # ---- Daily alerts: "X new jobs match you today" (email via Resend, WhatsApp via Meta). OFF until you switch them on ----
 # Switch on in companies.json -> settings: "alerts_email": true and/or "alerts_whatsapp": true,
@@ -802,6 +858,7 @@ def main():
                 m["openings"] = m.get("openings", 1) + 1
                 if j["posted"] and (not m["posted"] or j["posted"] < m["posted"]): m["posted"], m["url"] = j["posted"], j["url"]   # keep the oldest opening: its link stays the same day to day
             continue
+        if key not in JD_BY_KEY: JD_BY_KEY[key] = jd_excerpt(j.get("desc"))
         merged[key] = dict(company=j["company"], title=j["title"], location=j["location"], url=j["url"], posted=j["posted"],
                            vertical=vertical(j["title"]), level=(lv := level(j["title"], yrs, j.get("fixed_level"))), band=bands(j["title"], yrs, lv),
                            years=yrs, tags=skills(j["title"], j["desc"]), degrees=degrees(j["desc"]), batch=batches(j["title"], j["desc"]), source="auto", openings=1, firstSeen=fs(key, TODAY if not j["posted"] or j["posted"] >= RECENT else j["posted"]))
@@ -879,6 +936,8 @@ def main():
         except Exception as e:
             body = e.read().decode()[:200] if hasattr(e, "read") else ""
             AGENT_RESULT = None; PROBLEMS.append(f"The job agent step failed ({str(e)[:80]} {body}). The board itself was updated normally.")
+        try: JT_TXT = sync_job_texts(st, public + early)
+        except Exception as e: JT_TXT = "failed today (" + str(e)[:80] + ")"; print("::warning::Job descriptions for resume tailoring were not saved:", str(e)[:120])
         picks_n = supabase_count(st["supabase_url"], "aw_picks", f"active=is.true&added=gte.{(NOW - timedelta(days=st.get('curated_expiry_days', 30))).strftime('%Y-%m-%d')}")
         week_ago = (NOW - timedelta(days=7)).strftime("%Y-%m-%d")
         preview = [{**j, "url": ""} for j in preview]
@@ -950,6 +1009,7 @@ def main():
                f"- Companies with no roles today that had 10+ before: {', '.join(went_quiet) if went_quiet else 'none'}",
                f"- Job agent: {agent_txt}",
                f"- Alerts: {locals().get('ALERTS_TXT', 'off')}",
+               f"- Job descriptions for resume tailoring: {locals().get('JT_TXT', 'off')}",
                f"- Google search pages: {locals().get('SEO_N', 0)} written" + ("" if locals().get("SPLIT") else " (fast loading is off until the new timer file and page are both uploaded)"),
                f"- Workday sites only partly read: {'; '.join(f'{n} {g} of {e or chr(63)}' for n, g, e in WD_SHORT) if WD_SHORT else 'none'}"]
     summary += [f"- ❌ {p}" for p in PROBLEMS] or ["- ✅ Everything uploaded"]
