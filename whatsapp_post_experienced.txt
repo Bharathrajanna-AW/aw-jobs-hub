@@ -1,56 +1,56 @@
 💼 *EXPERIENCED ROLES (1+ YEARS)* 💼
-📅 03 Dec 2026
+📅 04 Dec 2026
 
 ━━━━━━━━━━
-💼 *BLACKROCK*
-*Role:* Data Engineer, Vice President (SQL / Python / Machine Learning)
-🔰 *Experience:* Experienced
-📍 *Location:* Mumbai
-📌 *Details & apply (free sign-in) 👇*
-https://jobs.analyticswallah.com/#job=ae605df7e655b830
-
-━━━━━━━━━━
-💼 *PURE STORAGE*
-*Role:* ServiceNow Business System Analyst (Business Analysis)
-🔰 *Experience:* 4+ yrs
+💼 *OKTA*
+*Role:* Staff Analyst - Workday Techno-Functional Consultant (Machine Learning / Cloud / Networking)
+🔰 *Experience:* 8+ yrs
 📍 *Location:* Bengaluru
 📌 *Details & apply (free sign-in) 👇*
-https://jobs.analyticswallah.com/#job=34af120d1d61b1c6
+https://jobs.analyticswallah.com/#job=62313e7864a58604
 
 ━━━━━━━━━━
-💼 *CELONIS*
-*Role:* Senior Data Scientist IC3 (SQL / Python / Power BI)
+💼 *NIELSENIQ*
+*Role:* Senior Product Manager - Data Science & Measurement (Excel / Machine Learning / Product Management)
+🔰 *Experience:* 6+ yrs
+📍 *Location:* Chennai
+📌 *Details & apply (free sign-in) 👇*
+https://jobs.analyticswallah.com/#job=7d9aa2b03ea45fad
+
+━━━━━━━━━━
+💼 *WESTERN DIGITAL*
+*Role:* System Development and Support Engineer 2 /Analyst 2, Applications Programming (SQL / Python / Machine Learning)
+🔰 *Experience:* 3+ yrs
+📍 *Location:* Bengaluru
+📌 *Details & apply (free sign-in) 👇*
+https://jobs.analyticswallah.com/#job=c0b17b6199720511
+
+━━━━━━━━━━
+💼 *SALESFORCE*
+*Role:* Field Marketing Analyst, India (Salesforce)
+🔰 *Experience:* 3+ yrs
+📍 *Location:* Bengaluru
+📌 *Details & apply (free sign-in) 👇*
+https://jobs.analyticswallah.com/#job=dea219b3ad509558
+
+━━━━━━━━━━
+💼 *TARGET*
+*Role:* Sr Data Analyst (SQL / Python / R)
 🔰 *Experience:* 5+ yrs
 📍 *Location:* Bengaluru
 📌 *Details & apply (free sign-in) 👇*
-https://jobs.analyticswallah.com/#job=9cc58fdb9c87d766
+https://jobs.analyticswallah.com/#job=9d77eb62a579310b
 
 ━━━━━━━━━━
-💼 *PAYTM*
-*Role:* Product Analytics - UPI Product | Experience : 3-5 yrs (SQL / Python / Statistics)
-🔰 *Experience:* 3+ yrs
-📍 *Location:* Noida
-📌 *Details & apply (free sign-in) 👇*
-https://jobs.analyticswallah.com/#job=e6ca0ef557870a5f
-
-━━━━━━━━━━
-💼 *HEVO DATA*
-*Role:* Customer Data engineer (SQL / Data Engineering / Cloud)
-🔰 *Experience:* 2+ yrs
+💼 *HP*
+*Role:* Finance Costing COE Data & Transformation Lead (Accounting / Product Management / Supply Chain)
+🔰 *Experience:* Experienced
 📍 *Location:* Bengaluru
 📌 *Details & apply (free sign-in) 👇*
-https://jobs.analyticswallah.com/#job=64f230539acb9795
+https://jobs.analyticswallah.com/#job=aca1e5bacfd0146e
 
 ━━━━━━━━━━
-💼 *BOSCH*
-*Role:* Power BI (SQL / Power BI / Data Visualization)
-🔰 *Experience:* 2+ yrs
-📍 *Location:* Bengaluru
-📌 *Details & apply (free sign-in) 👇*
-https://jobs.analyticswallah.com/#job=0889c315014ba506
-
-━━━━━━━━━━
-🔎 *See all 5709 roles for working professionals, sorted by career track:*
+🔎 *See all 5570 roles for working professionals, sorted by career track:*
 https://jobs.analyticswallah.com/#exp=pro
 
 ⏳ Openings can close without notice — apply early!
