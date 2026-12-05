@@ -1,56 +1,56 @@
 💼 *EXPERIENCED ROLES (1+ YEARS)* 💼
-📅 05 Dec 2026
+📅 06 Dec 2026
 
 ━━━━━━━━━━
-💼 *LOWE'S*
-*Role:* Senior Analyst, Pricing Analytics (SQL / Python / R)
+💼 *HP*
+*Role:* Data Scientist (Excel / SQL / Python)
 🔰 *Experience:* 3+ yrs
 📍 *Location:* Bengaluru
 📌 *Details & apply (free sign-in) 👇*
-https://jobs.analyticswallah.com/#job=a9908f3f572dafe9
-
-━━━━━━━━━━
-💼 *CISCO*
-*Role:* Senior Solutions Engineer (Data Centre) - (Delhi/Mumbai) (Networking)
-🔰 *Experience:* 8+ yrs
-📍 *Location:* Gurugram
-📌 *Details & apply (free sign-in) 👇*
-https://jobs.analyticswallah.com/#job=c1f52220a2e04fb4
+https://jobs.analyticswallah.com/#job=0be89c355aa2060b
 
 ━━━━━━━━━━
 💼 *CATERPILLAR*
-*Role:* Accountant (Power BI / Financial Analysis / Accounting)
-🔰 *Experience:* 7+ yrs
+*Role:* IT Analyst Applications (AWS Cloud Engineer ) (Python / Cloud / DevOps)
+🔰 *Experience:* 8+ yrs
 📍 *Location:* Bengaluru
 📌 *Details & apply (free sign-in) 👇*
-https://jobs.analyticswallah.com/#job=1d6c09254685bd1f
+https://jobs.analyticswallah.com/#job=5e5082a50c715bf4
 
 ━━━━━━━━━━
-💼 *SALESFORCE*
-*Role:* Senior Technical Architect (Salesforce Revenue/Media/Communication Clouds) (Machine Learning / GenAI / Data Engineering)
-🔰 *Experience:* 14+ yrs
+💼 *NIELSENIQ*
+*Role:* Senior SME Consolidation (Power BI / SAP / Financial Analysis)
+🔰 *Experience:* 10+ yrs
+📍 *Location:* Pune
+📌 *Details & apply (free sign-in) 👇*
+https://jobs.analyticswallah.com/#job=39109dd42959b441
+
+━━━━━━━━━━
+💼 *DANAHER*
+*Role:* Senior Specialist - Technical Customer Support - Bangalore (Open) (Excel / Customer Support / PowerPoint)
+🔰 *Experience:* 5+ yrs
+📍 *Location:* Bengaluru
+📌 *Details & apply (free sign-in) 👇*
+https://jobs.analyticswallah.com/#job=f045784d47bb923b
+
+━━━━━━━━━━
+💼 *MAERSK*
+*Role:* Operations Manager (SAP / Supply Chain / Communication)
+🔰 *Experience:* 6+ yrs
 📍 *Location:* Gurugram
 📌 *Details & apply (free sign-in) 👇*
-https://jobs.analyticswallah.com/#job=6b600eef04348bc8
+https://jobs.analyticswallah.com/#job=799ef62bbad85795
 
 ━━━━━━━━━━
-💼 *HPE*
-*Role:* HPC - Principal DevOps Engineer (Networking) (Python / DevOps / Linux)
-🔰 *Experience:* 12+ yrs
+💼 *HACKERRANK*
+*Role:* Senior Product Designer (Web Development)
+🔰 *Experience:* 5+ yrs
 📍 *Location:* Bengaluru
 📌 *Details & apply (free sign-in) 👇*
-https://jobs.analyticswallah.com/#job=b419768090322ec8
+https://jobs.analyticswallah.com/#job=ae6dcbe35f3a3f2b
 
 ━━━━━━━━━━
-💼 *BRISTOL MYERS SQUIBB*
-*Role:* Senior Manager, Global Clinical Science (Statistics / Cloud / Clinical Research)
-🔰 *Experience:* Experienced
-📍 *Location:* Hyderabad
-📌 *Details & apply (free sign-in) 👇*
-https://jobs.analyticswallah.com/#job=9534c89462120aa9
-
-━━━━━━━━━━
-🔎 *See all 5394 roles for working professionals, sorted by career track:*
+🔎 *See all 5386 roles for working professionals, sorted by career track:*
 https://jobs.analyticswallah.com/#exp=pro
 
 ⏳ Openings can close without notice — apply early!
