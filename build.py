@@ -105,6 +105,180 @@ def ashby(tok, name):
         locs = [j.get("location") or ""] + [s.get("location","") for s in j.get("secondaryLocations") or []]
         yield dict(company=name, title=j["title"], location=" / ".join(x for x in locs if x), url=j["jobUrl"],
                    posted=(j.get("publishedAt") or "")[:10], desc=j.get("descriptionPlain") or "")
+def req_text(url):
+    try:
+        r = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 AWJobsHub"})
+        with urllib.request.urlopen(r, timeout=30) as f: return f.read().decode("utf-8", "ignore")
+    except Exception as e:
+        print("  ! skipped", url.split("?")[0], "-", e); return ""
+def keka(tok, name):
+    """Keka careers pages (used by many Indian startups). tok = the company's Keka name, as in https://<tok>.keka.com/careers/"""
+    m = re.search(r"/ats/documents/([0-9a-f-]{36})/", req_text(f"https://{tok}.keka.com/careers/"))
+    if not m: return
+    jobs = req(f"https://{tok}.keka.com/careers/api/embedjobs/default/active/{m.group(1)}")
+    for j in jobs if isinstance(jobs, list) else []:
+        d = text(j.get("description"))
+        locs = [", ".join(x for x in (l.get("city") or l.get("name"), l.get("state"), l.get("countryName")) if x) for l in j.get("jobLocations") or []]
+        if not locs:   # no location set: look for "Location: ..." in the description, else the company is Indian, so "India"
+            mm = re.search(r"(?:job\s+)?location\s*[:\-]\s*([A-Za-z][A-Za-z ,/()&-]{2,60}?)(?:\s{2,}|\.|$|\s(?:experience|reporting|function|role|about)\b)", d, re.I)
+            locs = [mm.group(1).strip() + ("" if india(mm.group(1)) else ", India")] if mm else ["India"]
+        ex = str(j.get("experience") or "").strip()
+        yield dict(company=name, title=j["title"], location=" / ".join(locs), url=f"https://{tok}.keka.com/careers/jobdetails/{j['id']}",
+                   posted=(j.get("publishedOn") or "")[:10], desc=(f"Experience: {ex}{'' if 'year' in ex.lower() else ' years'}. " if ex else "") + d)
+BIG_MAX = 1000   # Eightfold and Oracle sites: read up to this many India jobs per company (same idea as Workday)
+AMAZON_MAX = 2000   # Amazon's India jobs are varied (not repeats), so it gets the full company limit
+def req_patient(url, tries=5):
+    """Like req(), but waits and tries again when a site says 'too many requests' or is slow."""
+    import urllib.error
+    for k in range(tries):
+        try:
+            r = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 AWJobsHub", "Accept": "application/json"})
+            with urllib.request.urlopen(r, timeout=40) as f: return json.load(f)
+        except urllib.error.HTTPError as e:
+            if e.code in (400, 401, 403, 404, 410, 422): break
+            time.sleep(min(30, 2 * 2 ** k) + random.random())
+        except Exception: time.sleep(min(30, 2 * 2 ** k) + random.random())
+    print("  ! skipped", url.split("?")[0], "after", tries, "tries"); return None
+def amazon(tok, name):
+    """amazon.jobs public list. tok: 'amazon' (all of Amazon's India jobs)."""
+    off, seen = 0, set()
+    while off < AMAZON_MAX:
+        d = req_patient(f"https://www.amazon.jobs/en/search.json?normalized_country_code%5B%5D=IND&result_limit=100&offset={off}&sort=recent") or {}
+        J = d.get("jobs") or []
+        for j in J:
+            if j.get("id") in seen: continue
+            seen.add(j.get("id"))
+            city = j.get("city") or (j.get("normalized_location") or "").split(",")[0]
+            try: posted = datetime.strptime(j.get("posted_date") or "", "%B %d, %Y").strftime("%Y-%m-%d")
+            except Exception: posted = ""
+            q = lambda k: text((j.get(k) or "").replace("<br/>", ". "))
+            yield dict(company=name, title=j["title"], location=f"{city}, India" if city else "India", url="https://www.amazon.jobs" + j["job_path"],
+                       posted=posted, desc=" ".join(x for x in (q("description"), "Basic qualifications: " + q("basic_qualifications"), "Preferred qualifications: " + q("preferred_qualifications")) if x))
+        off += 100
+        if len(J) < 100 or off >= (d.get("hits") or 0): break
+def eightfold(tok, name):
+    """Eightfold career sites (Microsoft, Qualcomm and others). tok: 'host|domain', e.g. 'careers.qualcomm.com|qualcomm.com'."""
+    host, dom = tok.split("|"); base = f"https://{host}"; posts, start = [], 0
+    while start < BIG_MAX:
+        d = (req_patient(f"{base}/api/pcsx/search?domain={dom}&location=India&start={start}") or {}).get("data") or {}
+        time.sleep(0.6)   # Eightfold sites limit how fast pages can be read
+        P = d.get("positions") or []
+        posts += [p for p in P if india(" / ".join(p.get("locations") or []))]
+        start += len(P)
+        if not P or start >= (d.get("count") or 0): break
+    det = lambda p: (req_patient(f"{base}/api/pcsx/position_details?position_id={p['id']}&domain={dom}&hl=en") or {}).get("data") or {}
+    with cf.ThreadPoolExecutor(3) as ex: dets = list(ex.map(det, posts))
+    for p, dd in zip(posts, dets):
+        ts = p.get("postedTs") or p.get("creationTs")
+        yield dict(company=name, title=p["name"], location=" / ".join(p.get("locations") or []), url=dd.get("publicUrl") or base + (p.get("positionUrl") or ""),
+                   posted=datetime.fromtimestamp(ts, IST).strftime("%Y-%m-%d") if ts else "", desc=text(dd.get("jobDescription")))
+def oracle(tok, name):
+    """Oracle Recruiting Cloud sites (JPMorgan, Oracle, Goldman Sachs and others). tok: 'host|site', e.g. 'jpmc.fa.oraclecloud.com|CX_1001'."""
+    host, site = tok.split("|"); api = f"https://{host}/hcmRestApi/resources/latest"
+    f = ((req_patient(f"{api}/recruitingCEJobRequisitions?onlyData=true&expand=locationsFacet&finder=findReqs;siteNumber={site},facetsList=LOCATIONS,limit=1") or {}).get("items") or [{}])[0]
+    ids = [x["Id"] for x in f.get("locationsFacet") or [] if x.get("Name") == "India"]
+    if not ids: return
+    reqs, off = [], 0
+    while off < BIG_MAX:
+        d = ((req_patient(f"{api}/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.secondaryLocations&finder=findReqs;siteNumber={site},selectedLocationsFacet={ids[0]},limit=25,offset={off},sortBy=POSTING_DATES_DESC") or {}).get("items") or [{}])[0]
+        R = d.get("requisitionList") or []; reqs += R; off += 25
+        if len(R) < 25 or off >= (d.get("TotalJobsCount") or 0): break
+    det = lambda r: (((req_patient(f'{api}/recruitingCEJobRequisitionDetails?expand=all&onlyData=true&finder=ById;Id=%22{r["Id"]}%22,siteNumber={site}') or {}).get("items")) or [{}])[0]
+    with cf.ThreadPoolExecutor(4) as ex: dets = list(ex.map(det, reqs))
+    for r, dd in zip(reqs, dets):
+        locs = [r.get("PrimaryLocation") or ""] + [x.get("Name", "") for x in r.get("secondaryLocations") or []]
+        yield dict(company=name, title=r["Title"], location=" / ".join(x for x in locs if x), url=f"https://{host}/hcmUI/CandidateExperience/en/sites/{site}/job/{r['Id']}",
+                   posted=(r.get("PostedDate") or "")[:10],
+                   desc=text(" ".join(dd.get(k) or "" for k in ("ExternalDescriptionStr", "ExternalQualificationsStr", "ExternalResponsibilitiesStr")).strip() or r.get("ShortDescriptionStr") or ""))
+def req_text_patient(url, tries=4):
+    import urllib.error
+    for k in range(tries):
+        try:
+            r = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 AWJobsHub"})
+            with urllib.request.urlopen(r, timeout=40) as f: return f.read().decode("utf-8", "ignore")
+        except urllib.error.HTTPError as e:
+            if e.code in (400, 401, 403, 404, 410): break
+            time.sleep(min(30, 2 * 2 ** k) + random.random())
+        except Exception: time.sleep(min(30, 2 * 2 ** k) + random.random())
+    return ""
+def _itemprop_text(page, prop):
+    """Text inside the element marked itemprop=<prop> on a job page."""
+    from html.parser import HTMLParser
+    class P(HTMLParser):
+        def __init__(s):
+            super().__init__(); s.depth = 0; s.out = []
+        def handle_starttag(s, tag, attrs):
+            if s.depth: s.depth += tag not in ("br", "img", "hr", "input", "meta", "link")
+            elif dict(attrs).get("itemprop") == prop and tag not in ("meta",): s.depth = 1
+        def handle_endtag(s, tag):
+            if s.depth: s.depth -= 1
+        def handle_data(s, d):
+            if s.depth: s.out.append(d)
+    pr = P()
+    try: pr.feed(page)
+    except Exception: pass
+    return re.sub(r"\s+", " ", " ".join(pr.out)).strip()
+def successfactors(tok, name):
+    """SAP SuccessFactors career sites (Wipro, HCLTech, EY and others).
+    tok: 'host|loc:India' or 'host|facet:<field>=India' (newer sites), or 'host|classic:India' (older sites with /search/ pages)."""
+    host, how = tok.split("|", 1); base = f"https://{host}"; jobs = []
+    if how.startswith("classic:"):
+        where = urllib.parse.quote(how.split(":", 1)[1]); row = 0
+        while row < BIG_MAX:
+            page = req_text_patient(f"{base}/search/?q=&locationsearch={where}&startrow={row}&sortColumn=referencedate&sortDirection=desc")
+            rows = re.findall(r'<tr class="data-row">(.*?)</tr>', page, re.S)
+            for r in rows:
+                a = re.search(r'<a href="([^"]+)" class="jobTitle-link"[^>]*>([^<]+)</a>', r); loc = re.search(r'<span class="jobLocation"[^>]*>\s*(.*?)\s*</span>', r, re.S)
+                if a: jobs.append({"title": html.unescape(a.group(2)).strip(), "url": base + a.group(1), "loc": html.unescape(loc.group(1)).strip() if loc else "India", "posted": ""})
+            row += 25
+            if len(rows) < 25: break
+    else:
+        kind, val = how.split(":", 1); pg = 0
+        body = {"locale": "en_US", "pageNumber": 0, "sortBy": "date", "keywords": "", "location": "", "facetFilters": {}, "brand": "", "skills": [], "categoryId": 0, "alertId": "", "rcmCandidateId": ""}
+        if kind == "loc": body["location"] = val
+        else: f, v = val.split("="); body["facetFilters"] = {f: [v]}
+        while len(jobs) < BIG_MAX:
+            body["pageNumber"] = pg; d = None
+            for k in range(4):
+                try:
+                    r = urllib.request.Request(f"{base}/services/recruiting/v1/jobs", data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "Accept": "application/json", "User-Agent": "Mozilla/5.0 AWJobsHub"})
+                    with urllib.request.urlopen(r, timeout=40) as f: d = json.load(f); break
+                except Exception: time.sleep(2 * 2 ** k)
+            R = [x.get("response") or {} for x in (d or {}).get("jobSearchResult") or []]
+            for x in R:
+                locs = re.findall(r"'([^']+)'", str(x.get("jobLocationShort") or ""))
+                locs = [re.sub(r"<br/?>", "", l).split(",")[0].strip() for l in locs] or [x.get("custprimecity") or ""]
+                locs = [l for l in locs if l and l.lower() != "others"]
+                try: posted = datetime.strptime(str(x.get("unifiedStandardStart") or ""), "%m/%d/%y").strftime("%Y-%m-%d")
+                except Exception: posted = ""
+                jobs.append({"title": x.get("unifiedStandardTitle") or "", "url": f"{base}/job/{x.get('urlTitle')}/{x.get('id')}-en_US/",
+                             "loc": " / ".join(f"{l}, India" for l in locs[:6]) or "India", "posted": posted})
+            pg += 1
+            if not R or pg * 10 >= ((d or {}).get("totalJobs") or 0): break
+    def detail(j):
+        page = req_text_patient(j["url"])
+        if not j["posted"]:
+            m = re.search(r'itemprop="datePosted" content="([^"]+)"', page)
+            if m:
+                try: j["posted"] = datetime.strptime(m.group(1), "%a %b %d %H:%M:%S UTC %Y").strftime("%Y-%m-%d")
+                except Exception: pass
+        j["desc"] = _itemprop_text(page, "description")
+        return j
+    with cf.ThreadPoolExecutor(4) as ex: jobs = list(ex.map(detail, jobs[:BIG_MAX]))
+    for j in jobs:
+        if j["title"]: yield dict(company=name, title=j["title"], location=j["loc"], url=j["url"], posted=j["posted"], desc=j.get("desc", ""))
+def capgemini(tok, name):
+    """Capgemini's own job service. tok: the country code of the jobs, e.g. 'in-en' for India."""
+    page, got = 1, 0
+    while got < BIG_MAX:
+        d = req_patient(f"https://cg-jobstream-api.azurewebsites.net/api/job-search?country_code={tok}&page={page}&size=100") or {}
+        J = d.get("data") or []
+        for j in J:
+            yield dict(company=name, title=j.get("title") or "", location=", ".join(x.strip() for x in (j.get("location") or "India").split(",")[:6]) + ", India",
+                       url=j.get("apply_job_url") or "https://www.capgemini.com/in-en/careers/join-capgemini/job-search/", posted=(j.get("indexed_at") or j.get("updated_at") or "")[:10],
+                       desc=(f"{j.get('experience_level')}. " if j.get("experience_level") else "") + (j.get("description_stripped") or text(j.get("description"))))
+        got += len(J); page += 1
+        if len(J) < 100 or got >= (d.get("total") or 0): break
 WD_MAX_JOBS = 1000   # Workday: read up to this many India postings per company (20 per request)
 # Workday sites slow down or refuse requests when too many arrive at once from one computer (GitHub's robot shares
 # its address with many others). So: at most WD_PARALLEL Workday requests at a time, patient retries, and a note of
@@ -807,7 +981,7 @@ def main():
     RECENT = (NOW - timedelta(days=2)).strftime("%Y-%m-%d")      # a role we start tracking late is "new" only if it was posted recently
     fs = lambda key, default=TODAY: first_seen.get(hk(key)) or first_seen.get(key) or default
 
-    tasks = [(f, t, n) for src, f in (("greenhouse",greenhouse),("lever",lever),("ashby",ashby),("smartrecruiters",smartrecruiters),("workable",workable),("workday",workday))
+    tasks = [(f, t, n) for src, f in (("successfactors",successfactors),("amazon",amazon),("eightfold",eightfold),("oracle",oracle),("capgemini",capgemini),("greenhouse",greenhouse),("lever",lever),("ashby",ashby),("smartrecruiters",smartrecruiters),("workable",workable),("workday",workday),("keka",keka))   # slowest big sites first, so they run alongside the rest
              for t, n in cfg.get(src, {}).items()]
     raw = []
     def safe(a):   # one broken company feed must never stop the whole board
@@ -896,7 +1070,7 @@ def main():
     seen.update({hk(norm(c["company"], c["title"])): c["firstSeen"] for c in curated})
     data = {"updated": NOW.strftime("%d %b %Y, %I:%M %p IST"), "today": TODAY, "count": len(jobs), "newToday": new_today, "jobs": jobs, "seen": seen,
             "skillList": [[n, pat, grp] for n, pat, grp in SKILLS],   # the page uses this for the skill picker and resume reading
-            "config": {k: st.get(k, "") for k in ("aw_url", "ga4_id", "club_url", "supabase_url", "supabase_anon_key", "priority_group_url", "recent_days", "club_members", "social_proof_min")}}
+            "config": {k: st.get(k, "") for k in ("aw_url", "ga4_id", "club_url", "supabase_url", "supabase_anon_key", "priority_group_url", "recent_days", "club_members", "social_proof_min", "startups")}}
 
     # Sign-in mode: public page = preview; free accounts = full board; AW students = full + early access + picks + prep kits
     hub = st.get("hub_url", "")
@@ -998,7 +1172,7 @@ def main():
     now_counts = {}
     for j in jobs: now_counts[j["company"]] = now_counts.get(j["company"], 0) + 1
     was = prev.get("companyCounts", {})
-    went_quiet = sorted(c for c, n in was.items() if n >= 10 and not now_counts.get(c) and c in {n2 for s2 in ("greenhouse","lever","ashby","smartrecruiters","workable","workday") for n2 in cfg.get(s2, {}).values()})
+    went_quiet = sorted(c for c, n in was.items() if n >= 10 and not now_counts.get(c) and c in {n2 for s2 in ("greenhouse","lever","ashby","smartrecruiters","workable","workday","keka","amazon","eightfold","oracle","successfactors","capgemini") for n2 in cfg.get(s2, {}).values()})
     if went_quiet: print("::warning::No roles today from: " + ", ".join(went_quiet))
     if was and len(went_quiet) > max(5, len(was) // 4): PROBLEMS.append(f"{len(went_quiet)} companies returned no roles today ({', '.join(went_quiet[:8])}...). A job site may have changed.")
     d2 = json.load(open("jobs.json")); d2["companyCounts"] = now_counts; json.dump(d2, open("jobs.json", "w"), ensure_ascii=False, indent=1)

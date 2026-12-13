@@ -473,6 +473,38 @@ button,input,select{font:inherit;color:inherit}
 .agent-lock{grid-column:1/-1;border-radius:22px;padding:clamp(20px,4vw,32px);background:linear-gradient(135deg,#f0f6ff,#fff 70%);border:1px solid var(--blue-line);display:grid;grid-template-columns:1fr minmax(180px,260px);gap:24px;align-items:center}
 .agent-lock h3{font-family:var(--head);font-size:clamp(19px,2.6vw,24px);letter-spacing:-.015em;margin:0 0 6px}
 .agent-lock>div>p{margin:0 0 14px;color:var(--ink-2);font-size:15px}
+.ft{grid-column:1/-1;background:#fff;border:1px solid var(--blue-line);border-radius:22px;padding:clamp(16px,3vw,24px);margin-bottom:14px;display:grid;gap:10px}
+.ft h3{font-family:var(--head);font-size:clamp(18px,2.4vw,22px);letter-spacing:-.015em;margin:0}
+.ft p{margin:2px 0 0;color:var(--ink-2);font-size:14px}
+.ft-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.ft-pick .btn{justify-self:start}
+.ft-hint{font-size:12.5px!important;color:var(--ink-3)!important}
+.ft-card{display:grid!important;grid-template-columns:58px minmax(0,1fr) 20px;gap:12px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;background:#fff;transition:border-color .25s,box-shadow .25s,transform .25s;animation:ftIn .5s cubic-bezier(.2,.7,.2,1) both}
+.ft-card:nth-of-type(2){animation-delay:.08s}.ft-card:nth-of-type(3){animation-delay:.16s}
+.ft-card:hover{border-color:var(--blue-line);box-shadow:0 8px 22px rgba(0,60,140,.08);transform:translateY(-1px)}
+.ft-card .jt{margin:0;font-size:15.5px}.ft-card .jm{font-size:13.5px}
+.ft-rk{width:58px;height:58px;border-radius:16px;background:var(--blue-tint);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--blue)}
+.ft-rk b{font-family:var(--head);font-size:18px;line-height:1}.ft-rk small{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.ft-go{color:var(--blue);font-weight:700}
+.ft-lock{position:relative;border-radius:16px;overflow:hidden;min-height:190px}
+.ft-ghost{display:grid;gap:8px;filter:blur(3px);opacity:.55;pointer-events:none}
+.ft-ghost div{display:grid;grid-template-columns:58px 1fr;grid-template-rows:auto auto;gap:6px 12px;border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.ft-ghost i{grid-row:span 2;font-style:normal;font-weight:800;color:var(--blue);background:var(--blue-tint);border-radius:14px;display:grid;place-items:center;height:44px}
+.ft-ghost span{height:9px;border-radius:5px;background:#d8dde6;align-self:center}.ft-ghost span+span{width:60%;background:#e7eaf0}
+.ft-over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:16px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.93) 40%)}
+.ft-over b{font-family:var(--head);font-size:17px}.ft-over span{font-size:13.5px;color:var(--ink-2);max-width:520px}.ft-over .btn{margin-top:6px}
+@keyframes ftIn{from{opacity:0;transform:translateY(8px)}}
+.city-sec{margin-top:clamp(28px,5vw,44px)}
+.cities{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.city{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:16px 16px 20px;cursor:pointer;transition:box-shadow .3s,transform .3s,border-color .3s,opacity .6s ease}
+.city:hover,.city:focus-visible{box-shadow:var(--shadow);transform:translateY(-2px);border-color:var(--blue-line)}
+.city .cn{font-size:14px;font-weight:600;color:var(--ink-2)}
+.city b{font-family:var(--head);font-size:26px;letter-spacing:-.02em;line-height:1.15}
+.city small{font-size:12.5px;color:var(--ink-3)}
+.city .cb{position:absolute;left:0;bottom:0;height:4px;width:0;border-radius:0 4px 4px 0;background:linear-gradient(90deg,var(--blue),#5ac8fa);transition:width 1.1s cubic-bezier(.2,.7,.2,1) .2s}
+.city.in .cb,.city:not(.reveal) .cb{width:var(--w)}
+@media (max-width:860px){.cities{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.city{padding:12px 12px 16px}.city b{font-size:22px}}
+@media (max-width:560px){.ft-card{grid-template-columns:48px minmax(0,1fr);padding:10px 12px}.ft-rk{width:48px;height:48px;border-radius:13px}.ft-go{display:none}}
 .al-steps{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:10px;counter-reset:al}
 .al-steps li{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;font-size:14.5px}
 .al-steps li::before{counter-increment:al;content:counter(al);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;font-size:13px}
@@ -1071,6 +1103,10 @@ body.dopen{overflow:hidden}
     <div><div class="eyebrow">Browse by track</div><h2 class="h2" id="tracksH">Pick your career path</h2></div>
   </div>
   <div class="tracks" id="trackTiles"></div>
+  <div class="city-sec" id="citySec" hidden>
+    <div class="head-row"><div><div class="eyebrow">Browse by city</div><h2 class="h2">Who's hiring near you</h2></div></div>
+    <div class="cities" id="cityTiles"></div>
+  </div>
 </section>
 
 <section class="board container" id="jobs" aria-label="Jobs">
@@ -1351,6 +1387,7 @@ const DATA = /*__JOBS_DATA__*/null || {updated:"", today:"", jobs:[]};
 const BOARD_P = (DATA.boardFile && !(DATA.pub && DATA.pub.rows) && window.fetch)
   ? fetch(DATA.boardFile + "?v=" + encodeURIComponent(String(DATA.updated||DATA.today||"").replace(/\W+/g,""))).then(r=>r.ok ? r.json() : null).catch(()=>null) : null;
 const CFG = Object.assign({priority_group_url:"", aw_url:"https://analyticswallah.com", launchpad_url:"", interview_url:"", ga4_id:"", learn_links:{}}, DATA.config||{});
+const STARTUPS = new Set(Array.isArray(CFG.startups) ? CFG.startups : []);   // companies marked as startups in companies.json
 const GOOGLE_SVG = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 const PAGE = 24, WA_CLUB = CFG.club_url || "https://chat.whatsapp.com/DPtoJSrsLSu0IbDagfuJz5";
 // skills come from the robot (build.py), so the picker, the job tags and resume reading always use the same list
@@ -1415,7 +1452,7 @@ const strong = m => m && m.have.some(x=>x!=="Communication");
 function matchInfo(j){ const t=j.tags||[]; if(!PAID()||!mine.size||!t.length) return null;   // match scores are an AW Student perk
   const have=t.filter(x=>mine.has(x)); return {have, missing:t.filter(x=>!mine.has(x)), score:have.length/t.length}; }
 
-const state = {tab:"all", track:"All", exp:"", cities:[], cos:[], posted:"", sort:"new", saved:false, applied:false, q:"", deg:"", batch:"", skill:"", jid:"", old:false, newOnly:false, since:false, shown:PAGE,
+const state = {tab:"all", track:"All", exp:"", cities:[], cos:[], posted:"", sort:"new", saved:false, applied:false, q:"", deg:"", batch:"", skill:"", jid:"", old:false, newOnly:false, startup:false, since:false, shown:PAGE,
   view: (()=>{ try{ return localStorage.getItem("awjh-view") || (innerWidth < 760 ? "cards" : "list"); }catch(e){ return innerWidth < 760 ? "cards" : "list"; } })()};
 // The board opens on roles posted in the last RECENT_DAYS (default 3 months). Older roles that are still open on the company's
 // site appear when the student ticks the switch, searches, or opens a shared link.
@@ -1449,7 +1486,22 @@ function renderTracks(){
   const c = counts(); const list = TRACKS.filter(([n])=>c[n]);
   $("trackTiles").innerHTML = list.filter(([n])=>n!=="Other").map(([n,i])=>`<button class="track" data-track="${esc(n)}"><span class="ic" aria-hidden="true">${i}</span><span class="tt"><b>${esc(n)}</b><span>${N(c[n])} open role${c[n]>1?"s":""}${(GATED && !isMember && (DATA.earlyByTrack||{})[n])?`<span class="ea">⭐ +${DATA.earlyByTrack[n]} for AW students</span>`:""}</span></span></button>`).join("");
   $("sTracks").textContent = list.filter(([n])=>n!=="Other").length;
+  drawCities();
 }
+function drawCities(){
+  const el = $("cityTiles"); if(!el) return;
+  const cc = {}, cos = {};
+  for(const j of jobs){ if(!(state.old || isRecent(j))) continue; const l = j.locl || String(j.location||"").toLowerCase();
+    for(const [k,,rx] of CITIES) if(rx.test(l)){ cc[k] = (cc[k]||0) + 1; (cos[k] = cos[k] || new Set()).add(j.company); } }
+  const list = CITIES.filter(([k])=>cc[k] >= 5).sort((a,b)=>cc[b[0]]-cc[a[0]]).slice(0, 8), max = Math.max(1, ...list.map(([k])=>cc[k]));
+  $("citySec").hidden = list.length < 3; if(list.length < 3) return;
+  el.innerHTML = list.map(([k,l],i)=>`<button class="city" data-city="${k}" style="--w:${Math.max(6, Math.round(100*cc[k]/max))}%;--d:${i*.06}s">
+    <span class="cn">${k==="remote"?"🏠 ":"📍 "}${esc(l)}</span><b>${N(cc[k])}</b><small>roles · ${N(cos[k].size)} companies</small><i class="cb" aria-hidden="true"></i></button>`).join("");
+  reveal(".city");
+}
+document.addEventListener("click", e=>{ const c = e.target.closest("#cityTiles [data-city]"); if(!c) return; const k = c.dataset.city;
+  track("city_tile",{city:k}); set({cities:[k], tab:"all", saved:false, applied:false}, true);
+  const b = $("jobs") || $("grid"); if(b) b.scrollIntoView({behavior:"smooth", block:"start"}); });
 // cities a student can tick (several at once)
 const CITIES = [["bengaluru","Bengaluru",/bengaluru|bangalore/],["hyderabad","Hyderabad",/hyderabad/],["pune","Pune",/pune/],["mumbai","Mumbai",/mumbai|thane/],
   ["ncr","Delhi NCR",/delhi|gurugram|gurgaon|noida/],["chennai","Chennai",/chennai/],["kolkata","Kolkata",/kolkata/],["ahmedabad","Ahmedabad",/ahmedabad|gandhinagar/],
@@ -1492,6 +1544,7 @@ const TESTS = {
   skill:  j => !state.skill || (j.alltags||j.tags||[]).includes(state.skill),
   newOnly:j => !state.newOnly || isNew(j) || j.age <= 1,
   since:  j => !state.since || sinceNew(j),
+  startup:j => !state.startup || STARTUPS.has(j.company),
 };
 const TEST_KEYS = Object.keys(TESTS);
 const passes = (j, skip) => { for(const k of TEST_KEYS){ if(k!==skip && !TESTS[k](j)) return false; } return true; };
@@ -1526,10 +1579,11 @@ function drawSide(){
   h += sec("Location", CITIES.filter(([k])=>cc[k]||state.cities.includes(k)).map(([k,l])=>opt("city", k, l, cc[k]||0, state.cities.includes(k), true)).join(""));
   // company
   const co = facet("co", j=>j.company); const q = coQuery.trim().toLowerCase();
+  const stN = STARTUPS.size ? jobs.filter(j=>passes(j,"startup") && STARTUPS.has(j.company)).length : 0;
   let names = Object.keys(co).filter(n=>!q || n.toLowerCase().includes(q)).sort((a,b)=>co[b]-co[a]);
   const chosen = state.cos.filter(n=>!names.slice(0,8).includes(n));
   names = [...chosen, ...names.slice(0, q ? 12 : 8)];
-  h += sec("Company", `<input class="co-q" id="coQ" type="search" placeholder="Search ${N(Object.keys(co).length)} companies" value="${esc(coQuery)}" autocomplete="off">` +
+  h += sec("Company", (stN || state.startup ? opt("startup","1","🚀 Startups only", stN, state.startup, true) : "") + `<input class="co-q" id="coQ" type="search" placeholder="Search ${N(Object.keys(co).length)} companies" value="${esc(coQuery)}" autocomplete="off">` +
     (names.length ? names.map(n=>opt("co", n, n, co[n]||0, state.cos.includes(n), true)).join("") : `<p class="fnone">No company matches "${esc(coQuery)}"</p>`));
   // posted + older roles switch
   const pc = {}; for(const j of jobs){ if(!passes(j,"posted")) continue; for(const [v] of POSTED) if(!v || j.age <= +v) pc[v]=(pc[v]||0)+1; }
@@ -1567,6 +1621,7 @@ function activeFilters(){
   if(state.batch) a.push(["batch","", `${state.batch} batch`]);
   if(state.skill) a.push(["skill","", `Asks for ${state.skill}`]);
   if(state.newOnly) a.push(["newOnly","", "New today"]);
+  if(state.startup) a.push(["startup","", "🚀 Startups"]);
   if(state.since) a.push(["since","", "New since my last visit"]);
   return a;
 }
@@ -1578,7 +1633,7 @@ function removeFilter(f, v){
   const p = {};
   if(f==="q"){ $("q").value=""; p.q=""; } else if(f==="exp"){ expChosen=true; expAuto=false; p.exp=""; } else if(f==="track") p.track="All";
   else if(f==="city") p.cities = state.cities.filter(x=>x!==v); else if(f==="co") p.cos = state.cos.filter(x=>x!==v);
-  else if(f==="posted") p.posted=""; else if(f==="old") p.old=false; else if(f==="deg") p.deg=""; else if(f==="batch") p.batch=""; else if(f==="skill") p.skill=""; else if(f==="newOnly") p.newOnly=false; else if(f==="since") p.since=false;
+  else if(f==="posted") p.posted=""; else if(f==="old") p.old=false; else if(f==="deg") p.deg=""; else if(f==="batch") p.batch=""; else if(f==="skill") p.skill=""; else if(f==="newOnly") p.newOnly=false; else if(f==="since") p.since=false; else if(f==="startup") p.startup=false;
   set(p);
 }
 const heart = on => `<svg width="18" height="18" viewBox="0 0 24 24" fill="${on?"currentColor":"none"}" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>`;
@@ -1770,8 +1825,8 @@ const PCITY = {"Bengaluru":"bengaluru","Hyderabad":"hyderabad","Pune":"pune","Mu
 // "For you": the student's own profile (track, experience, city) and skills decide what they see first
 function forYouPatch(){
   const p = profile || {};
-  if(PAID() && agentMatches.length) return {tab:"for", saved:false, applied:false, jid:"", q:"", cos:[], posted:"", deg:"", batch:"", skill:"", newOnly:false, since:false, old:false, track:"All", exp:"", cities:[], sort:"match"};
-  return {tab:"for", saved:false, applied:false, jid:"", q:"", cos:[], posted:"", deg:"", batch:"", skill:"", newOnly:false, since:false, old:false,
+  if(PAID() && agentMatches.length) return {tab:"for", saved:false, applied:false, jid:"", q:"", cos:[], posted:"", deg:"", batch:"", skill:"", newOnly:false, startup:false, since:false, old:false, track:"All", exp:"", cities:[], sort:"match"};
+  return {tab:"for", saved:false, applied:false, jid:"", q:"", cos:[], posted:"", deg:"", batch:"", skill:"", newOnly:false, startup:false, since:false, old:false,
     track: (p.track && TRACK[p.track]) ? p.track : "All", exp: profileExp(), cities: PCITY[p.city] ? [PCITY[p.city]] : [],
     sort: (PAID() && mine.size) ? "match" : "new"};
 }
@@ -1782,8 +1837,8 @@ function setTab(t){
   $("q").value = "";
   if(t==="for" && FREE_USER()){ set({tab:"for", saved:false, applied:false, jid:"", q:""}, true); track("tab_select",{tab:t}); track("agent_lock_view",{}); return; }
   if(t==="for"){ const p = forYouPatch(); $("sort").value = p.sort; expChosen = true; set(p, true); }
-  else if(t==="all"){ expChosen = true; expAuto = false; set({tab:"all", saved:false, applied:false, jid:"", q:"", track:"All", exp:"", cities:[], cos:[], posted:"", deg:"", batch:"", skill:"", newOnly:false, since:false, old:false}, true); }
-  else { const clear = {jid:"", q:"", track:"All", exp:"", cities:[], cos:[], posted:"", deg:"", batch:"", skill:"", newOnly:false, since:false, old:true};   // show every saved / applied role
+  else if(t==="all"){ expChosen = true; expAuto = false; set({tab:"all", saved:false, applied:false, jid:"", q:"", track:"All", exp:"", cities:[], cos:[], posted:"", deg:"", batch:"", skill:"", newOnly:false, startup:false, since:false, old:false}, true); }
+  else { const clear = {jid:"", q:"", track:"All", exp:"", cities:[], cos:[], posted:"", deg:"", batch:"", skill:"", newOnly:false, startup:false, since:false, old:true};   // show every saved / applied role
     if(t==="saved") set({...clear, tab:"saved", saved:true, applied:false}, true);
     else if(t==="applied"){ if(GATED && !isMember && !openedToday.size){ openUpsell("tracker"); return; } trkFilter = ""; set({...clear, tab:"applied", saved:false, applied:true}, true); } }
   track("tab_select",{tab:t});
@@ -1812,6 +1867,59 @@ function drawFyNote(){
   else if(state.tab==="applied"){ el.hidden = false; el.innerHTML = isMember ? `📋 Roles you've tracked or opened today. <button class="linkish" data-act="tracker">Open my application list</button>` : `📋 Roles you opened today. <button class="linkish" data-act="upsell" data-why="tracker">Track every application with ⭐ AW Student</button>`; }
   else if(state.exp==="f" && !state.q){ el.hidden = false; el.innerHTML = `🎓 <b>Freshers:</b> roles that clearly ask for no experience come first, then roles that don't mention experience.`; }
 }
+// ---- Free members: a taste of the agent. Their real top 3 matches (skills only), the rest locked ----
+const QUICK_SKILLS = ["Excel","SQL","Power BI","Python","Tableau","Statistics","Communication","Accounting","Finance","Marketing","Sales","HR","Java","JavaScript","Machine Learning","Business Analysis"];
+function freeMatches(){
+  const P = profile || {}, cs = (P.pref_cities||[]).filter(c=>CITY[c]);
+  let all = jobs.filter(j=>isRecent(j) && (j.tags||[]).length).map(j=>{ const t = j.tags, have = t.filter(x=>mine.has(x));
+    return have.some(x=>x!=="Communication") ? {j, have, missing:t.filter(x=>!mine.has(x)), pct:Math.round(100*have.length/t.length)} : null; }).filter(Boolean);
+  // experience: leave out senior roles, and respect the years the student told us
+  const y = (P.exp_years===null || P.exp_years===undefined || P.exp_years==="") ? null : +P.exp_years;
+  const SENIOR = /(vice president|vp|avp|director|head of|head,|principal|chief|senior manager|general manager|lead)/i;
+  const YR = {i:[0,1], f:[0,1], "1":[1,3], "3":[3,5], "5":[5,10], "10":[10,15], "15":[15,20], "20":[20,45]};
+  all = all.filter(x=>{ const bands = bandOf(x.j);
+    if(y!==null && !isNaN(y) && bands.length) return bands.some(b=>YR[b] && y >= YR[b][0]-1 && y <= YR[b][1]+1) && !(y < 5 && SENIOR.test(x.j.title));
+    return x.j.level!=="Leadership" && !SENIOR.test(x.j.title) && !bands.some(b=>["5","10","15","20"].includes(b)); });
+  const early = x => bandOf(x.j).some(b=>["f","i","1"].includes(b)) ? 1 : 0;
+  if(cs.length){ const inC = all.filter(x=>cs.some(c=>CITY[c].rx.test(x.j.locl||String(x.j.location||"").toLowerCase()))); if(inC.length >= 3) all = inC; }
+  return all.sort((a,b)=> (b.have.length*b.pct - a.have.length*a.pct) || (y===null ? early(b)-early(a) : 0) || (a.j.age - b.j.age));
+}
+function freeTeaser(){
+  const pool = QUICK_SKILLS.filter(k=>SKILLS.includes(k));
+  if(!mine.size) return `<section class="ft ft-pick"><h3>🎯 See your top 3 matches, free</h3>
+    <p>Tap the skills you have. We'll find the 3 jobs on today's board that fit you best.</p>
+    <div class="ft-chips">${pool.map(k=>`<button class="sk" data-fsk="${esc(k)}" aria-pressed="false">${esc(k)}</button>`).join("")}</div>
+    <p class="ft-hint">Tap at least one. You can change them any time.</p></section>`;
+  const all = freeMatches(), top = all.slice(0, 3), more = Math.max(0, Math.min(20, all.length) - top.length);
+  const chips = [...mine].slice(0, 6).map(esc).join(", ") + (mine.size > 6 ? ` +${mine.size-6}` : "");
+  if(!top.length) return `<section class="ft"><h3>🎯 No strong matches for ${chips} today</h3><p>Try adding a few more skills. <button class="linkish" data-fsk-edit="1">Change my skills</button></p></section>`;
+  const row = (x, k) => `<article class="job ft-card" data-i="${x.j.i}" tabindex="0" aria-label="${esc(x.j.title)} at ${esc(x.j.company)}">
+      <div class="ft-rk"><b>${x.pct}%</b><small>match</small></div>
+      <div class="jb"><h3 class="jt">${esc(x.j.title)}</h3><div class="jm"><b>${esc(x.j.company)}</b><span>· ${esc(shortLoc(x.j.location))}</span></div>
+      <div class="am-why">✓ Matches ${esc(x.have.join(", "))}</div>${x.missing.length?`<div class="am-miss">Missing: ${esc(x.missing.slice(0,4).join(", "))}</div>`:""}</div>
+      <span class="ft-go" aria-hidden="true">→</span></article>`;
+  const ghost = `<div class="ft-ghost" aria-hidden="true">${[86,74,69].map(v=>`<div><i>${v}%</i><span></span><span></span></div>`).join("")}</div>`;
+  return `<section class="ft"><div class="ft-head"><div><h3>🎯 Your top ${top.length} match${top.length>1?"es":""} today</h3><p>From your skills: ${chips}. <button class="linkish" data-fsk-edit="1">Change</button></p></div></div>
+    ${top.map(row).join("")}
+    ${more ? `<div class="ft-lock">${ghost}<div class="ft-over"><b>🔒 ${more} more match${more>1?"es":""} waiting for you</b>
+      <span>AW Students get an agent that picks their best 20 every morning, checks experience and city too, says <b>Worth it</b> or <b>Skip</b>, and helps tailor the resume for each one.</span>
+      <a class="btn btn-primary" href="${esc(CFG.aw_url)}" target="_blank" rel="noopener" data-pa="aw">Unlock all my matches</a></div></div>` : ""}</section>`;
+}
+let ftEdit = false;
+function ftPicker(){
+  const pool = [...new Set([...QUICK_SKILLS.filter(k=>SKILLS.includes(k)), ...mine])];
+  return `<section class="ft ft-pick"><h3>${mine.size && !ftFirst ? "Your skills" : "🎯 See your top 3 matches, free"}</h3>
+    <p>Tap the skills you have. We'll find the 3 jobs on today's board that fit you best.</p>
+    <div class="ft-chips">${pool.map(k=>`<button class="sk ${mine.has(k)?"on":""}" data-fsk="${esc(k)}" aria-pressed="${mine.has(k)}">${mine.has(k)?"✓ ":""}${esc(k)}</button>`).join("")}</div>
+    <button class="btn btn-primary btn-sm" data-fsk-done="1" ${mine.size?"":"disabled"}>${mine.size?`Show my top 3 (${mine.size} skill${mine.size>1?"s":""})`:"Tap at least one skill"}</button></section>`;
+}
+let ftFirst = !mine.size;
+document.addEventListener("click", e=>{
+  const k = e.target.closest("[data-fsk]");
+  if(k){ const v = k.dataset.fsk; mine.has(v) ? mine.delete(v) : mine.add(v); persistSkills(); track("free_top3_skill",{skill:v}); ftEdit = true; render(); return; }
+  if(e.target.closest("[data-fsk-edit]")){ ftEdit = true; render(); }
+  if(e.target.closest("[data-fsk-done]") && mine.size){ ftEdit = false; ftFirst = false; render(); track("free_top3_show",{n:mine.size}); }
+});
 function agentLock(){
   return `<div class="agent-lock"><div>
     <h3>🤖 A personal job agent is an AW Student perk</h3>
@@ -1890,7 +1998,7 @@ function renderTracker(){
   const byUrl = {}; jobs.forEach(j=>{ if(j.url) byUrl[j.url] = j; });
   const n = s => items.filter(x=>x.s===s).length;
   const show = trkFilter ? items.filter(x=>x.s===trkFilter) : items;
-  const head = `<section class="tv-head"><h3>📋 My tracker: ${items.length} job${items.length===1?"":"s"} <button class="linkish tv-fn" data-act="funnel">📊 See my funnel</button></h3><div class="tv-sum">${STATUSES.map(st=>`<button data-tf="${st}" class="${trkFilter===st?"on":""}"><b>${n(st)}</b><span>${st}</span></button>`).join("")}</div></section>`;
+  const head = `<section class="tv-head"><h3>📋 My tracker: ${items.length} job${items.length===1?"":"s"} <button class="linkish tv-fn" data-act="funnel">📊 See my funnel</button><button class="linkish tv-fn" data-act="trkxls">⬇️ Download for Excel</button></h3><div class="tv-sum">${STATUSES.map(st=>`<button data-tf="${st}" class="${trkFilter===st?"on":""}"><b>${n(st)}</b><span>${st}</span></button>`).join("")}</div></section>`;
   const rows = show.map(x=>{ const j = byUrl[x.u];
     return `<div class="tv-card"><div class="tt"><b>${esc(x.t||"Job")}</b><span>${esc(x.c||"")}${x.l?` · ${esc(shortLoc(x.l))}`:""} · updated ${esc(x.d||"")}</span>${j?"":"<small>This job is no longer on the board; it may have closed.</small>"}</div>
       <div class="ta"><select class="trk on" data-url="${esc(x.u)}" aria-label="Status">${STATUSES.map(s=>`<option ${s===x.s?"selected":""}>${s}</option>`).join("")}<option value="__rm">Remove</option></select>
@@ -1911,7 +2019,7 @@ function render(){
   if(trackerView()) return renderTracker();
   $("sort").style.display = "";
   if(state.tab==="for" && FREE_USER()){
-    $("grid").className = "jobs list"; $("grid").innerHTML = agentLock();
+    $("grid").className = "jobs list"; $("grid").innerHTML = ((ftEdit || !mine.size) ? ftPicker() : freeTeaser()) + agentLock();
     $("empty").hidden = true; $("more").hidden = true; $("count").innerHTML = "<b>Jobs for you</b>"; $("tip").className = "tip";
     drawSide(); $("achips").hidden = true; drawTabs(); $("fyNote").hidden = true; writeHash(); return;
   }
@@ -1957,7 +2065,7 @@ function writeHash(){
   if(state.track!=="All") p.set("track",state.track); if(state.exp) p.set("exp",state.exp);
   if(state.cities.length) p.set("city",state.cities.join(",")); if(state.cos.length) p.set("co",state.cos.join("|"));
   if(state.q) p.set("q",state.q); if(state.posted) p.set("posted",state.posted); if(state.deg) p.set("deg",state.deg); if(state.batch) p.set("batch",state.batch); if(state.skill) p.set("skill",state.skill);
-  if(state.jid) p.set("job",state.jid); if(state.old) p.set("old","1");
+  if(state.jid) p.set("job",state.jid); if(state.old) p.set("old","1"); if(state.startup) p.set("startups","1");
   const h = p.toString(); try { history.replaceState(history.state,"",h?"#"+h:location.pathname+location.search); } catch(e) {}
 }
 function readHash(){
@@ -1974,6 +2082,7 @@ function readHash(){
   if(p.get("skill") && SKILLS.includes(p.get("skill"))) state.skill=p.get("skill");
   if(p.get("job")) state.jid=p.get("job");
   if(p.get("old")) state.old=true;
+  if(p.get("startups") && STARTUPS.size) state.startup=true;
   if(p.get("from")==="report") fromReport = true;
   return [...p.keys()].length>0;
 }
@@ -2223,7 +2332,8 @@ $("sideBody").addEventListener("click",e=>{ const b=e.target.closest(".opt"); if
   else if(f==="posted") set({posted:v});
   else if(f==="deg"){ set({deg:v}); track("filter_degree",{degree:v}); }
   else if(f==="batch") set({batch:v});
-  else if(f==="newOnly") set({newOnly:!state.newOnly}); });
+  else if(f==="newOnly") set({newOnly:!state.newOnly});
+  else if(f==="startup"){ set({startup:!state.startup}); track("filter_startups",{on:state.startup}); } });
 $("sideBody").addEventListener("input",e=>{ if(e.target.id==="coQ"){ coQuery = e.target.value; drawSide(); } });
 $("sideBody").addEventListener("change",e=>{ if(e.target.id==="oldToggle"){ if(GATED && !user){ e.target.checked=false; openAuth("older"); return; } set({old:e.target.checked}); renderTracks(); track("older_roles_toggle",{on:e.target.checked}); } });
 function openSide(on){ $("side").classList.toggle("open", on); $("sideBg").classList.toggle("show", on); document.body.classList.toggle("sopen", on); if(on) drawSide(); }
@@ -2241,7 +2351,7 @@ $("sort").addEventListener("change",e=>{
   set({sort:e.target.value}); });
 $("more").addEventListener("click",()=>{ state.shown+=PAGE; render(); });
 function reset(){ $("q").value=""; coQuery=""; fromReport=false; const wasOld=state.old; expChosen=true; expAuto=false;
-  set({track:"All",exp:"",cities:[],cos:[],posted:"",q:"",deg:"",batch:"",skill:"",jid:"",old:false,newOnly:false, since:false,
+  set({track:"All",exp:"",cities:[],cos:[],posted:"",q:"",deg:"",batch:"",skill:"",jid:"",old:false,newOnly:false, startup:false, since:false,
        tab: state.tab==="for" && !agentView() ? "all" : state.tab}); if(wasOld) renderTracks(); }
 $("emptyReset").addEventListener("click",reset);
 // Skills sheet
@@ -2491,6 +2601,21 @@ $("mNudge").addEventListener("click", e=>{ const b = e.target.closest("[data-nd]
   if(a==="st"){ const x = tracker[u]; if(x){ const j = jobs.find(q=>q.url===u) || {url:u, title:x.t, company:x.c, location:x.l, vertical:x.v, id:x.id}; setStatus(j, b.dataset.st); } track("followup",{status:b.dataset.st}); }
 });
 
+// ---- Tracker as a file that opens in Excel or Google Sheets ----
+function downloadTracker(){
+  const items = Object.values(tracker).sort((a,b)=> String(b.d).localeCompare(String(a.d)));
+  if(!items.length) return toast("Nothing in your tracker yet");
+  const byUrl = {}; jobs.forEach(j=>{ if(j.url) byUrl[j.url] = j; });
+  const cell = v => { v = String(v ?? ""); if(/^[=+\-@]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? `"${v.replace(/"/g,'""')}"` : v; };
+  const rows = [["Company","Job title","Location","Status","Last updated","Still on the board","Apply link"],
+    ...items.map(x=>[x.c, x.t, x.l, x.s, x.d, byUrl[x.u] ? "Yes" : "No (may have closed)", x.u])];
+  const csv = "\ufeff" + rows.map(r=>r.map(cell).join(",")).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"}));
+  a.download = `my-job-tracker-${new Date().toISOString().slice(0,10)}.csv`; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  toast("Downloaded. It opens in Excel or Google Sheets."); track("tracker_download",{n:items.length});
+}
+
 // ---- My job funnel (AW Students): read -> picked -> applied -> interview -> offer ----
 function funnelNums(){
   const st = (profile && profile.agent_stats) || null, T = Object.values(tracker), cnt = L => T.filter(x=>L.includes(x.s)).length;
@@ -2731,6 +2856,7 @@ function onAct(e){
     const m = b.dataset.mid ? agentMatches.find(x=>x.job_id===b.dataset.mid) : null;
     const tj = b.dataset.i!==undefined ? jobs[+b.dataset.i] : (m ? jobs.find(x=>x.id===m.job_id) : null);
     openTailor(tj, m || matchFor(tj)); return; }
+  if(b.dataset.act==="trkxls"){ downloadTracker(); return; }
   if(b.dataset.act==="funnel"){ if(!PAID()) return openUpsell("funnel"); openFunnel(); return; }
   const j=jobs[+b.dataset.i];
   if(b.dataset.act==="save" && GATED && !user){ openAuth("save"); return; }
