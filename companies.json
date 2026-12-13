@@ -383,6 +383,9 @@
   "capgemini": {
     "in-en": "Capgemini"
   },
+  "cognizant": {
+    "india-en|India|IN": "Cognizant"
+  },
   "settings": {
     "hub_url": "https://jobs.analyticswallah.com/",
     "max_years": 30,

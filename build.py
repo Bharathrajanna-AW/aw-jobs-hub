@@ -279,6 +279,25 @@ def capgemini(tok, name):
                        desc=(f"{j.get('experience_level')}. " if j.get("experience_level") else "") + (j.get("description_stripped") or text(j.get("description"))))
         got += len(J); page += 1
         if len(J) < 100 or got >= (d.get("total") or 0): break
+def cognizant(tok, name):
+    """Cognizant's own careers site (plain pages, newest first). tok: 'site path|country name|country code', e.g. 'india-en|India|IN'."""
+    path, cname, ccode = (tok.split("|") + ["India", "IN"])[:3]
+    base = "https://careers.cognizant.com"; seen = {}
+    for page in range(1, 41):
+        h = req_text_patient(f"{base}/{path}/jobs/?cname={urllib.parse.quote(cname)}&ccode={ccode}&pagesize=50&page={page}")
+        cards = h.split('class="card-body"')[1:]
+        for c in cards:
+            m = re.search(r'<a[^>]*href="(/[^"]*/jobs/(\d+)/[^"]*)"[^>]*>(.*?)</a>', c, re.S)
+            if not m or m.group(2) in seen: continue
+            loc = re.search(r'class="list-inline job-meta">\s*<li[^>]*>(.*?)</li>', c, re.S)
+            seen[m.group(2)] = dict(company=name, title=text(m.group(3)).strip(), location=text(loc.group(1)).strip() if loc else cname, url=base + m.group(1), posted="", desc="")
+        if len(cards) < 50 or len(seen) >= BIG_MAX: break
+    def detail(j):   # each job page holds the full description and the posting date
+        pg = req_text_patient(j["url"])
+        d = re.search(r'<article class="cms-content">(.*?)</article>', pg, re.S); dt = re.search(r'"datePosted"\s*:\s*"(\d{4}-\d{2}-\d{2})', pg)
+        j["desc"] = text(d.group(1)).strip() if d else ""; j["posted"] = dt.group(1) if dt else ""
+        return j
+    with cf.ThreadPoolExecutor(4) as ex: yield from ex.map(detail, list(seen.values())[:BIG_MAX])
 WD_MAX_JOBS = 1000   # Workday: read up to this many India postings per company (20 per request)
 # Workday sites slow down or refuse requests when too many arrive at once from one computer (GitHub's robot shares
 # its address with many others). So: at most WD_PARALLEL Workday requests at a time, patient retries, and a note of
@@ -981,7 +1000,7 @@ def main():
     RECENT = (NOW - timedelta(days=2)).strftime("%Y-%m-%d")      # a role we start tracking late is "new" only if it was posted recently
     fs = lambda key, default=TODAY: first_seen.get(hk(key)) or first_seen.get(key) or default
 
-    tasks = [(f, t, n) for src, f in (("successfactors",successfactors),("amazon",amazon),("eightfold",eightfold),("oracle",oracle),("capgemini",capgemini),("greenhouse",greenhouse),("lever",lever),("ashby",ashby),("smartrecruiters",smartrecruiters),("workable",workable),("workday",workday),("keka",keka))   # slowest big sites first, so they run alongside the rest
+    tasks = [(f, t, n) for src, f in (("successfactors",successfactors),("amazon",amazon),("eightfold",eightfold),("oracle",oracle),("capgemini",capgemini),("cognizant",cognizant),("greenhouse",greenhouse),("lever",lever),("ashby",ashby),("smartrecruiters",smartrecruiters),("workable",workable),("workday",workday),("keka",keka))   # slowest big sites first, so they run alongside the rest
              for t, n in cfg.get(src, {}).items()]
     raw = []
     def safe(a):   # one broken company feed must never stop the whole board
@@ -1172,7 +1191,7 @@ def main():
     now_counts = {}
     for j in jobs: now_counts[j["company"]] = now_counts.get(j["company"], 0) + 1
     was = prev.get("companyCounts", {})
-    went_quiet = sorted(c for c, n in was.items() if n >= 10 and not now_counts.get(c) and c in {n2 for s2 in ("greenhouse","lever","ashby","smartrecruiters","workable","workday","keka","amazon","eightfold","oracle","successfactors","capgemini") for n2 in cfg.get(s2, {}).values()})
+    went_quiet = sorted(c for c, n in was.items() if n >= 10 and not now_counts.get(c) and c in {n2 for s2 in ("greenhouse","lever","ashby","smartrecruiters","workable","workday","keka","amazon","eightfold","oracle","successfactors","capgemini","cognizant") for n2 in cfg.get(s2, {}).values()})
     if went_quiet: print("::warning::No roles today from: " + ", ".join(went_quiet))
     if was and len(went_quiet) > max(5, len(was) // 4): PROBLEMS.append(f"{len(went_quiet)} companies returned no roles today ({', '.join(went_quiet[:8])}...). A job site may have changed.")
     d2 = json.load(open("jobs.json")); d2["companyCounts"] = now_counts; json.dump(d2, open("jobs.json", "w"), ensure_ascii=False, indent=1)
