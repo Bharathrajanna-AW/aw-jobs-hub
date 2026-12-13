@@ -220,6 +220,11 @@ button,input,select{font:inherit;color:inherit}
 .btn-white:hover{box-shadow:0 8px 24px rgba(0,0,0,.18)}
 
 /* Footer */
+.suggest{margin:clamp(28px,4vw,44px) auto 0;max-width:760px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px 22px}
+.suggest h2{font-size:20px;margin:0 0 4px;letter-spacing:-.02em}.suggest p{margin:0 0 14px;color:var(--muted,#6e6e73);font-size:14.5px}
+.sg-row{display:grid;grid-template-columns:1fr 1.6fr auto;gap:8px}.sg-row input{min-width:0;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:15px;background:#fff}
+.sg-row input:focus{outline:2px solid rgba(0,113,227,.35);border-color:#0071e3}.sg-row button{white-space:nowrap}
+@media(max-width:640px){.sg-row{grid-template-columns:1fr}}
 .footer{border-top:1px solid var(--line);margin-top:clamp(40px,6vw,72px);padding:32px 0 40px;background:var(--surface)}
 .f-in{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start}
 .footer .wordmark .name{font-size:22px}
@@ -1141,6 +1146,7 @@ body.dopen{overflow:hidden}
           <label class="sr" for="sort">Sort</label>
           <select class="select" id="sort">
             <option value="new">Newest first</option>
+            <option value="exp">Least experience first</option>
             <option value="match">Best match for me</option>
             <option value="pick">AW picks first</option>
             <option value="az">Company A to Z</option>
@@ -1268,6 +1274,15 @@ body.dopen{overflow:hidden}
     <details><summary>What does "Experience not stated" mean?</summary><p>The company didn't mention years of experience in the job description. These roles are often open to early-career applicants, so read the description and apply if you fit.</p></details>
     <details><summary>What is the job agent?</summary><p>An AW Student perk. You upload your resume once; it's read on your own phone or laptop and never uploaded or stored. You check the skills, experience, cities and roles it found, tick "Use my resume to find matching jobs" and save. Every morning your agent picks your best 20 jobs, shows why each one fits, and links each missing skill to the right Analytics Wallah course. On a free account you search and apply yourself.</p></details>
     <details><summary>How do I save roles for later?</summary><p>Tap the heart on any card. Saved roles stay on this device and browser, and you can see them all with the Saved filter.</p></details>
+  </section>
+  <section class="suggest" id="suggest" aria-labelledby="sgH">
+    <h2 id="sgH">Missing a company?</h2>
+    <p>Paste the link to its careers page. The robot checks it the next morning and, if it can read the jobs there, adds the company to the board for everyone.</p>
+    <form class="sg-row" id="sgForm" autocomplete="off">
+      <label class="sr" for="sgName">Company name</label><input id="sgName" maxlength="60" placeholder="Company name" required>
+      <label class="sr" for="sgUrl">Careers page link</label><input id="sgUrl" type="url" maxlength="300" placeholder="https://company.com/careers" required>
+      <button class="btn" type="submit" id="sgBtn">Suggest</button>
+    </form>
   </section>
 </main>
 
@@ -1428,7 +1443,7 @@ function loadJobs(list){ jobs.length = 0; list.forEach((j,i)=>{ const at = j.all
 // the robot stores the board in a compact form; turn it back into job cards
 function unpackRows(d){ const D = d.dict;
   return d.rows.map(r=>({company:D.company[r[0]], title:r[1], location:D.location[r[2]], posted:r[3], vertical:D.vertical[r[4]], level:D.level[r[5]],
-    band:r[6]||[], tags:(r[7]||[]).map(x=>D.tags[x]), degrees:(r[8]||[]).map(x=>D.degrees[x]), batch:r[9]||[], firstSeen:r[10], id:r[11], openings:r[12]||1, url:"", source:"auto"})); }
+    band:r[6]||[], tags:(r[7]||[]).map(x=>D.tags[x]), degrees:(r[8]||[]).map(x=>D.degrees[x]), batch:r[9]||[], firstSeen:r[10], id:r[11], openings:r[12]||1, mode:r[13]||"", url:"", source:"auto"})); }
 loadJobs(DATA.pub && DATA.pub.rows ? unpackRows(DATA.pub) : DATA.jobs);
 // ---- Sign-in mode (on when Supabase is set up in companies.json) ----
 const GATED = !!(DATA.gated && CFG.supabase_url && CFG.supabase_anon_key);
@@ -1452,7 +1467,7 @@ const strong = m => m && m.have.some(x=>x!=="Communication");
 function matchInfo(j){ const t=j.tags||[]; if(!PAID()||!mine.size||!t.length) return null;   // match scores are an AW Student perk
   const have=t.filter(x=>mine.has(x)); return {have, missing:t.filter(x=>!mine.has(x)), score:have.length/t.length}; }
 
-const state = {tab:"all", track:"All", exp:"", cities:[], cos:[], posted:"", sort:"new", saved:false, applied:false, q:"", deg:"", batch:"", skill:"", jid:"", old:false, newOnly:false, startup:false, since:false, shown:PAGE,
+const state = {tab:"all", track:"All", exp:"", cities:[], cos:[], posted:"", sort:"new", saved:false, applied:false, q:"", deg:"", batch:"", skill:"", jid:"", old:false, newOnly:false, startup:false, mode:"", since:false, shown:PAGE,
   view: (()=>{ try{ return localStorage.getItem("awjh-view") || (innerWidth < 760 ? "cards" : "list"); }catch(e){ return innerWidth < 760 ? "cards" : "list"; } })()};
 // The board opens on roles posted in the last RECENT_DAYS (default 3 months). Older roles that are still open on the company's
 // site appear when the student ticks the switch, searches, or opens a shared link.
@@ -1474,6 +1489,9 @@ function allOpenings(j){
 const EXP_NAMES = {f:"Freshers", i:"Internships", "1":"1–3 years", "3":"3–5 years", "5":"5–10 years", "10":"10–15 years", "15":"15–20 years", "20":"20+ years", pro:"1+ years of experience"};
 const PRO_BANDS = ["1","3","5","10","15","20"];
 const bandOf = j => j.band || (j.level==="Internship" ? ["i"] : ["f"]);
+// "Least experience first": no-experience roles, then internships, then 1-3 yrs, 3-5 yrs and so on (a role in two bands counts by the lower one)
+const EXP_RANK = {f:0, i:0.5, "1":1, "3":3, "5":5, "10":10, "15":15, "20":20};
+const expRank = j => Math.min(...bandOf(j).map(b => EXP_RANK[b] ?? 9));
 const inBand = (j, e) => !e || (e==="pro" ? bandOf(j).some(b=>PRO_BANDS.includes(b)) : bandOf(j).includes(e));
 const levelText = l => l==="Not stated" ? "Experience not stated" : l==="Experienced" ? "Experienced role" : l==="Leadership" ? "Leadership role" : /yrs$/.test(l) ? l.replace("+ yrs","+ yrs exp") : l;
 function hue(s){ let h=0; for(const c of s) h=(h*31+c.charCodeAt(0))%360; return h; }
@@ -1509,7 +1527,38 @@ const CITIES = [["bengaluru","Bengaluru",/bengaluru|bangalore/],["hyderabad","Hy
 const CITY = Object.fromEntries(CITIES.map(([k,l,rx])=>[k,{label:l,rx}]));
 const POSTED = [["","Last 3 months"],["1","Last 24 hours"],["7","Last 7 days"],["30","Last 30 days"]];
 const DEGREES = [["BCom","BCom"],["BBA","BBA"],["MBA","MBA / PGDM"],["BTech/BE","BTech / BE / BCA"],["BSc/Stats/Econ","BSc / Stats / Econ"],["CA/CMA","CA / CMA"]];
-let qWords = [];
+let qWords = [], qGroups = [], qFix = null;
+// Smarter search: short forms people type (SDE, BA, FP&A...), old city names, and small spelling slips
+const SYN = {sde:["software development engineer","software engineer","software developer"], swe:["software engineer","software developer"], ba:["business analyst"], da:["data analyst"],
+  ds:["data scientist","data science"], de:["data engineer"], ml:["machine learning"], ai:["artificial intelligence","genai","machine learning"], genai:["generative ai","gen ai","llm"],
+  llm:["genai","large language"], hr:["human resources","talent acquisition","recruit"], ta:["talent acquisition"], fpa:["fp&a","financial planning"], "fp&a":["fpa","financial planning"],
+  mis:["management information"], qa:["quality assurance","testing","tester","test engineer"], pm:["product manager","project manager","program manager"], ux:["user experience","ui/ux"],
+  ui:["user interface","ui/ux","front end","frontend"], sre:["site reliability"], bi:["business intelligence","power bi"], wfh:["remote","work from home"], bangalore:["bengaluru"],
+  bengaluru:["bangalore"], gurgaon:["gurugram"], gurugram:["gurgaon"], bombay:["mumbai"], madras:["chennai"], intern:["internship"], internship:["intern"], fresher:["freshers","entry level","graduate"],
+  freshers:["fresher"], ca:["chartered accountant"], js:["javascript"], k8s:["kubernetes"], node:["node.js","nodejs"], react:["reactjs","react.js"], dotnet:[".net"], ".net":["dotnet"],
+  ops:["operations"], sdet:["software development engineer in test","test automation"], rpa:["robotic process automation","uipath"], cs:["computer science","customer success","customer support"]};
+const rxEsc = w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const term = w => (w.length <= 3 || /[^a-z0-9]/.test(w)) ? {rx:new RegExp("(^|[^a-z0-9])"+rxEsc(w)+"([^a-z0-9]|$)")} : {s:w};   // short forms match whole words only
+let VOCAB = null;
+function lev(a, b, max){   // edit distance where swapping two neighbouring letters counts as one slip
+  if(Math.abs(a.length-b.length) > max) return max+1; let pp = null, p = Array.from({length:b.length+1}, (_,i)=>i);
+  for(let i=1;i<=a.length;i++){ const c=[i]; let lo=i;
+    for(let j=1;j<=b.length;j++){ c[j]=Math.min(p[j]+1, c[j-1]+1, p[j-1]+(a[i-1]===b[j-1]?0:1));
+      if(pp && i>1 && j>1 && a[i-1]===b[j-2] && a[i-2]===b[j-1]) c[j]=Math.min(c[j], pp[j-2]+1); lo=Math.min(lo,c[j]); }
+    if(lo>max) return max+1; pp=p; p=c; } return p[b.length]; }
+function buildGroups(words){
+  qFix = null;
+  return words.map(w => {
+    const g = [term(w), ...(SYN[w]||[]).map(term)];
+    if(w.length >= 5 && !SYN[w] && !jobs.some(j => j.hay.includes(w))){   // nothing matches: try the closest real word (a spelling slip)
+      if(!VOCAB){ VOCAB = new Map(); for(const j of jobs) for(const x of j.hay.split(/[^a-z0-9+#&.]+/)) if(x.length >= 4) VOCAB.set(x, (VOCAB.get(x)||0)+1); }
+      const max = w.length >= 8 ? 2 : 1; let best = [];
+      for(const [x,n] of VOCAB){ const d = lev(w, x, max); if(d <= max) best.push([d, -n, x]); }
+      best.sort((a,b)=>a[0]-b[0] || a[1]-b[1]); best = best.slice(0,3).map(b=>b[2]);
+      if(best.length){ g.push(...best.map(x=>({s:x}))); qFix = qFix || {from:w, to:best[0]}; }
+    }
+    return g; });
+}
 // "New since your last visit": this browser remembers the last day it opened the board (nothing is sent anywhere).
 const LAST_VISIT = (()=>{ try{ const v = localStorage.getItem("awjh-visit"); let prev = localStorage.getItem("awjh-prev") || "";
     if(DATA.today && v && v < DATA.today){ prev = v; localStorage.setItem("awjh-prev", prev); }
@@ -1529,11 +1578,13 @@ function drawSince(){
 }
 document.addEventListener("click",e=>{ if(e.target.id==="sinceGo"){ track("since_last_visit",{}); set({since:true}); } });
 // every filter as a test; a job shows when it passes all of them. Counts beside each option skip that option's own test.
+const MODES = [["r","🏠 Remote"],["h","🔀 Hybrid"],["o","🏢 Office"]];
 const TESTS = {
   view:   j => inView(j),
   tab:    j => state.saved ? saved.has(SK(j)) : state.applied ? (!!tracker[j.url] || openedToday.has(j.id)) : true,
   jid:    j => !state.jid || j.id===state.jid,
-  q:      j => qWords.every(w => j.hay.includes(w)),
+  q:      j => qGroups.every(g => g.some(t => t.rx ? t.rx.test(j.hay) : j.hay.includes(t.s))),
+  mode:   j => !state.mode || j.mode===state.mode,
   track:  j => state.track==="All" || j.vertical===state.track,
   exp:    j => inBand(j, state.exp),
   city:   j => !state.cities.length || state.cities.some(k => CITY[k] && CITY[k].rx.test(j.locl)),
@@ -1549,13 +1600,14 @@ const TESTS = {
 const TEST_KEYS = Object.keys(TESTS);
 const passes = (j, skip) => { for(const k of TEST_KEYS){ if(k!==skip && !TESTS[k](j)) return false; } return true; };
 function filtered(){
-  qWords = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  qWords = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean); qGroups = buildGroups(qWords);
   let list = jobs.filter(j => passes(j));
   const pick = j => j.source==="curated" ? 0 : 1;
   const ms = j => { const m=matchInfo(j); return m ? fitScore(m) + (strong(m)?0.001:0) : -1; };
   if(state.sort==="match") list.sort((a,b)=> (ms(b)-ms(a)) || (a.age-b.age));
   else if(state.sort==="new") list.sort((a,b)=> (isNew(b)-isNew(a)) || (a.age-b.age) || (pick(a)-pick(b)));
   else if(state.sort==="pick") list.sort((a,b)=> (pick(a)-pick(b)) || (a.age-b.age));
+  else if(state.sort==="exp") list.sort((a,b)=> (expRank(a)-expRank(b)) || ((a.level==="Not stated")-(b.level==="Not stated")) || (a.age-b.age));
   else list.sort((a,b)=> a.company.localeCompare(b.company) || a.title.localeCompare(b.title));
   // Freshers: roles that clearly say "no experience needed" come first, then roles that don't mention experience at all
   if(state.exp==="f" && state.sort!=="match") list.sort((a,b)=> (a.level==="Not stated") - (b.level==="Not stated"));
@@ -1577,6 +1629,9 @@ function drawSide(){
   // city
   const cc = {}; for(const j of jobs){ if(!passes(j,"city")) continue; for(const [k,,rx] of CITIES) if(rx.test(j.locl)) cc[k]=(cc[k]||0)+1; }
   h += sec("Location", CITIES.filter(([k])=>cc[k]||state.cities.includes(k)).map(([k,l])=>opt("city", k, l, cc[k]||0, state.cities.includes(k), true)).join(""));
+  // work mode (read from each job description; many companies don't say)
+  const mc = facet("mode", j=>j.mode||"-"); const mAll = jobs.filter(j=>passes(j,"mode")).length;
+  if(mc.r || mc.h || mc.o || state.mode) h += sec("Work mode", opt("mode","","Any",mAll,!state.mode) + MODES.filter(([v])=>mc[v]||state.mode===v).map(([v,l])=>opt("mode", v, l, mc[v]||0, state.mode===v)).join("") + `<p class="fhint">From the job description. Many roles don't say.</p>`);
   // company
   const co = facet("co", j=>j.company); const q = coQuery.trim().toLowerCase();
   const stN = STARTUPS.size ? jobs.filter(j=>passes(j,"startup") && STARTUPS.has(j.company)).length : 0;
@@ -1622,6 +1677,7 @@ function activeFilters(){
   if(state.skill) a.push(["skill","", `Asks for ${state.skill}`]);
   if(state.newOnly) a.push(["newOnly","", "New today"]);
   if(state.startup) a.push(["startup","", "🚀 Startups"]);
+  if(state.mode) a.push(["mode","", (MODES.find(x=>x[0]===state.mode)||[,""])[1]]);
   if(state.since) a.push(["since","", "New since my last visit"]);
   return a;
 }
@@ -1633,7 +1689,7 @@ function removeFilter(f, v){
   const p = {};
   if(f==="q"){ $("q").value=""; p.q=""; } else if(f==="exp"){ expChosen=true; expAuto=false; p.exp=""; } else if(f==="track") p.track="All";
   else if(f==="city") p.cities = state.cities.filter(x=>x!==v); else if(f==="co") p.cos = state.cos.filter(x=>x!==v);
-  else if(f==="posted") p.posted=""; else if(f==="old") p.old=false; else if(f==="deg") p.deg=""; else if(f==="batch") p.batch=""; else if(f==="skill") p.skill=""; else if(f==="newOnly") p.newOnly=false; else if(f==="since") p.since=false; else if(f==="startup") p.startup=false;
+  else if(f==="posted") p.posted=""; else if(f==="old") p.old=false; else if(f==="deg") p.deg=""; else if(f==="batch") p.batch=""; else if(f==="skill") p.skill=""; else if(f==="newOnly") p.newOnly=false; else if(f==="since") p.since=false; else if(f==="startup") p.startup=false; else if(f==="mode") p.mode="";
   set(p);
 }
 const heart = on => `<svg width="18" height="18" viewBox="0 0 24 24" fill="${on?"currentColor":"none"}" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>`;
@@ -1825,8 +1881,8 @@ const PCITY = {"Bengaluru":"bengaluru","Hyderabad":"hyderabad","Pune":"pune","Mu
 // "For you": the student's own profile (track, experience, city) and skills decide what they see first
 function forYouPatch(){
   const p = profile || {};
-  if(PAID() && agentMatches.length) return {tab:"for", saved:false, applied:false, jid:"", q:"", cos:[], posted:"", deg:"", batch:"", skill:"", newOnly:false, startup:false, since:false, old:false, track:"All", exp:"", cities:[], sort:"match"};
-  return {tab:"for", saved:false, applied:false, jid:"", q:"", cos:[], posted:"", deg:"", batch:"", skill:"", newOnly:false, startup:false, since:false, old:false,
+  if(PAID() && agentMatches.length) return {tab:"for", saved:false, applied:false, jid:"", q:"", cos:[], posted:"", deg:"", batch:"", skill:"", newOnly:false, startup:false, mode:"", since:false, old:false, track:"All", exp:"", cities:[], sort:"match"};
+  return {tab:"for", saved:false, applied:false, jid:"", q:"", cos:[], posted:"", deg:"", batch:"", skill:"", newOnly:false, startup:false, mode:"", since:false, old:false,
     track: (p.track && TRACK[p.track]) ? p.track : "All", exp: profileExp(), cities: PCITY[p.city] ? [PCITY[p.city]] : [],
     sort: (PAID() && mine.size) ? "match" : "new"};
 }
@@ -1837,8 +1893,8 @@ function setTab(t){
   $("q").value = "";
   if(t==="for" && FREE_USER()){ set({tab:"for", saved:false, applied:false, jid:"", q:""}, true); track("tab_select",{tab:t}); track("agent_lock_view",{}); return; }
   if(t==="for"){ const p = forYouPatch(); $("sort").value = p.sort; expChosen = true; set(p, true); }
-  else if(t==="all"){ expChosen = true; expAuto = false; set({tab:"all", saved:false, applied:false, jid:"", q:"", track:"All", exp:"", cities:[], cos:[], posted:"", deg:"", batch:"", skill:"", newOnly:false, startup:false, since:false, old:false}, true); }
-  else { const clear = {jid:"", q:"", track:"All", exp:"", cities:[], cos:[], posted:"", deg:"", batch:"", skill:"", newOnly:false, startup:false, since:false, old:true};   // show every saved / applied role
+  else if(t==="all"){ expChosen = true; expAuto = false; set({tab:"all", saved:false, applied:false, jid:"", q:"", track:"All", exp:"", cities:[], cos:[], posted:"", deg:"", batch:"", skill:"", newOnly:false, startup:false, mode:"", since:false, old:false}, true); }
+  else { const clear = {jid:"", q:"", track:"All", exp:"", cities:[], cos:[], posted:"", deg:"", batch:"", skill:"", newOnly:false, startup:false, mode:"", since:false, old:true};   // show every saved / applied role
     if(t==="saved") set({...clear, tab:"saved", saved:true, applied:false}, true);
     else if(t==="applied"){ if(GATED && !isMember && !openedToday.size){ openUpsell("tracker"); return; } trkFilter = ""; set({...clear, tab:"applied", saved:false, applied:true}, true); } }
   track("tab_select",{tab:t});
@@ -2038,7 +2094,7 @@ function render(){
   else { $("emptyH").textContent="No roles match these filters"; $("emptyP").textContent="Try another city or track, or clear the filters."; $("emptyReset").hidden = false; }
   $("more").hidden = list.length<=state.shown;
   $("more").textContent = `Show more roles (${N(list.length-state.shown)} left)`;
-  $("count").innerHTML = `<b>${N(list.length)}</b> role${list.length===1?"":"s"}${state.track!=="All"?` in ${esc(state.track)}`:""}${state.old?" · incl. older roles":""}`;
+  $("count").innerHTML = `<b>${N(list.length)}</b> role${list.length===1?"":"s"}${state.track!=="All"?` in ${esc(state.track)}`:""}${state.old?" · incl. older roles":""}${qFix && state.q?` · showing results for “${esc(qFix.to)}”`:""}`;
   const t = TRACK[state.track];
   $("tip").className = "tip" + (t && state.track!=="Other" ? " show" : "");
   if(t) $("tip").innerHTML = `<span aria-hidden="true" style="font-size:18px">💡</span><span><b>Prep tip for ${esc(state.track)}:</b> ${esc(t.tip)} <a href="${esc(CFG.aw_url)}" target="_blank" rel="noopener" data-prac="tip">Prepare with AW</a></span>`;
@@ -2065,7 +2121,7 @@ function writeHash(){
   if(state.track!=="All") p.set("track",state.track); if(state.exp) p.set("exp",state.exp);
   if(state.cities.length) p.set("city",state.cities.join(",")); if(state.cos.length) p.set("co",state.cos.join("|"));
   if(state.q) p.set("q",state.q); if(state.posted) p.set("posted",state.posted); if(state.deg) p.set("deg",state.deg); if(state.batch) p.set("batch",state.batch); if(state.skill) p.set("skill",state.skill);
-  if(state.jid) p.set("job",state.jid); if(state.old) p.set("old","1"); if(state.startup) p.set("startups","1");
+  if(state.jid) p.set("job",state.jid); if(state.old) p.set("old","1"); if(state.startup) p.set("startups","1"); if(state.mode) p.set("mode",state.mode);
   const h = p.toString(); try { history.replaceState(history.state,"",h?"#"+h:location.pathname+location.search); } catch(e) {}
 }
 function readHash(){
@@ -2078,6 +2134,7 @@ function readHash(){
   if(p.get("q")) { state.q=p.get("q"); $("q").value=state.q; }
   if(p.get("week")) state.posted = GATED ? "30" : "7"; if(["1","7","30"].includes(p.get("posted"))) state.posted=p.get("posted");
   if(p.get("deg")) state.deg=p.get("deg");
+  if(["r","h","o"].includes(p.get("mode"))) state.mode=p.get("mode");
   if(p.get("batch")) state.batch=p.get("batch");
   if(p.get("skill") && SKILLS.includes(p.get("skill"))) state.skill=p.get("skill");
   if(p.get("job")) state.jid=p.get("job");
@@ -2333,7 +2390,8 @@ $("sideBody").addEventListener("click",e=>{ const b=e.target.closest(".opt"); if
   else if(f==="deg"){ set({deg:v}); track("filter_degree",{degree:v}); }
   else if(f==="batch") set({batch:v});
   else if(f==="newOnly") set({newOnly:!state.newOnly});
-  else if(f==="startup"){ set({startup:!state.startup}); track("filter_startups",{on:state.startup}); } });
+  else if(f==="startup"){ set({startup:!state.startup}); track("filter_startups",{on:state.startup}); }
+  else if(f==="mode"){ set({mode:v}); track("filter_work_mode",{mode:v||"any"}); } });
 $("sideBody").addEventListener("input",e=>{ if(e.target.id==="coQ"){ coQuery = e.target.value; drawSide(); } });
 $("sideBody").addEventListener("change",e=>{ if(e.target.id==="oldToggle"){ if(GATED && !user){ e.target.checked=false; openAuth("older"); return; } set({old:e.target.checked}); renderTracks(); track("older_roles_toggle",{on:e.target.checked}); } });
 function openSide(on){ $("side").classList.toggle("open", on); $("sideBg").classList.toggle("show", on); document.body.classList.toggle("sopen", on); if(on) drawSide(); }
@@ -2351,7 +2409,7 @@ $("sort").addEventListener("change",e=>{
   set({sort:e.target.value}); });
 $("more").addEventListener("click",()=>{ state.shown+=PAGE; render(); });
 function reset(){ $("q").value=""; coQuery=""; fromReport=false; const wasOld=state.old; expChosen=true; expAuto=false;
-  set({track:"All",exp:"",cities:[],cos:[],posted:"",q:"",deg:"",batch:"",skill:"",jid:"",old:false,newOnly:false, startup:false, since:false,
+  set({track:"All",exp:"",cities:[],cos:[],posted:"",q:"",deg:"",batch:"",skill:"",jid:"",old:false,newOnly:false, startup:false, mode:"", since:false,
        tab: state.tab==="for" && !agentView() ? "all" : state.tab}); if(wasOld) renderTracks(); }
 $("emptyReset").addEventListener("click",reset);
 // Skills sheet
@@ -2886,6 +2944,20 @@ $("googleBtn").addEventListener("click",async()=>{
   track("login_start",{reason:pending});
   const {error} = await sb.auth.signInWithOAuth({provider:"google", options:{redirectTo: location.origin + location.pathname}});
   if(error) toast("Couldn't start Google sign-in. Please try again.");
+});
+$("sgForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const company = $("sgName").value.trim().replace(/\s+/g," "), url = $("sgUrl").value.trim();
+  if(company.length < 2) return toast("Please type the company's name.");
+  if(!/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(url)) return toast("Please paste the full link, starting with https://");
+  if(!sb){ toast("Suggestions are unavailable right now. Please try again later."); return; }
+  if(!user){ toast("Sign in with Google to suggest a company."); return openAuth("suggest"); }
+  $("sgBtn").disabled = true;
+  const {error} = await sb.from("company_suggestions").insert({company, url});
+  $("sgBtn").disabled = false;
+  if(error){ toast("Couldn't send that right now. Please try again."); return; }
+  $("sgForm").reset(); track("suggest_company", {});
+  toast("Thanks! The robot checks it tomorrow morning and adds it if it can read the jobs.");
 });
 function fillTrackSelect(){ $("pTrack").innerHTML = '<option value="">Choose</option>' + TRACKS.filter(([n])=>n!=="Other").map(([n])=>`<option>${esc(n)}</option>`).join(""); }
 function openProfile(){

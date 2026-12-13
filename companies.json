@@ -72,7 +72,8 @@
     "sophos": "Sophos",
     "coupa": "Coupa",
     "spotify": "Spotify",
-    "drivetrain": "Drivetrain"
+    "drivetrain": "Drivetrain",
+    "nium": "Nium"
   },
   "ashby": {
     "sarvam": "Sarvam AI",
@@ -110,7 +111,8 @@
     "Vegrow": "Vegrow",
     "Refyne": "Refyne",
     "WesternDigital": "Western Digital",
-    "captainfresh": "Captain Fresh"
+    "captainfresh": "Captain Fresh",
+    "aristanetworks": "Arista Networks"
   },
   "workable": {
     "apna": "Apna"
@@ -281,7 +283,11 @@
     "vantive/wd108/Vantive": "Vantive",
     "veradigm/wd12/VR": "Veradigm",
     "vertexinc/wd1/VertexInc": "Vertex",
-    "xylem/wd5/xylem-careers": "Xylem"
+    "xylem/wd5/xylem-careers": "Xylem",
+    "hitachi/wd1/hitachi": "Hitachi",
+    "mdlz/wd3/External": "Mondelez",
+    "globalhr/wd5/REC_RTX_Ext_Gateway": "RTX",
+    "ameriprise/wd5/Ameriprise": "Ameriprise"
   },
   "keka": {
     "fynd": "Fynd",
@@ -323,7 +329,9 @@
     "apply.careers.microsoft.com|microsoft.com": "Microsoft",
     "qualcomm.eightfold.ai|qualcomm.com": "Qualcomm",
     "vodafone.eightfold.ai|vodafone.com": "Vodafone",
-    "eaton.eightfold.ai|eaton.com": "Eaton"
+    "eaton.eightfold.ai|eaton.com": "Eaton",
+    "jobs.ericsson.com|ericsson.com": "Ericsson",
+    "jobs.infineon.com|infineon.com": "Infineon"
   },
   "oracle": {
     "egup.fa.us2.oraclecloud.com|CX": "Vertiv",
@@ -378,7 +386,12 @@
   "successfactors": {
     "careers.wipro.com|loc:India": "Wipro",
     "careers.hcltech.com|facet:custCountryRegion=India": "HCLTech",
-    "careers.ey.com|classic:India": "EY"
+    "careers.ey.com|classic:India": "EY",
+    "careers.novonordisk.com|classic:India": "Novo Nordisk",
+    "basf.jobs|loc:India": "BASF",
+    "jobs.zf.com|classic:India": "ZF",
+    "jobs.volvogroup.com|classic:India": "Volvo",
+    "careers.nomura.com|classic:India": "Nomura"
   },
   "capgemini": {
     "in-en": "Capgemini"
@@ -386,9 +399,17 @@
   "cognizant": {
     "india-en|India|IN": "Cognizant"
   },
+  "talentbrew": {
+    "careers.unitedhealthgroup.com": "Optum",
+    "careers.synopsys.com": "Synopsys",
+    "jobs.intuit.com": "Intuit"
+  },
+  "phenom": {
+    "careers.dhl.com|/global/en": "DHL"
+  },
   "settings": {
     "hub_url": "https://jobs.analyticswallah.com/",
-    "max_years": 30,
+    "max_years": 15,
     "curated_expiry_days": 30,
     "max_per_company": 2000,
     "max_age_days": 0,
@@ -404,10 +425,10 @@
     "early_access_days": 7,
     "priority_group_url": "",
     "free_daily_applies": 3,
-    "exclude_leadership": false,
-    "alerts_email": false,
+    "exclude_leadership": true,
+    "alerts_email": "auto",
     "alerts_whatsapp": false,
-    "alert_from": "",
+    "alert_from": "AW Jobs Hub <jobs@analyticswallah.com>",
     "alert_daily_cap": 90,
     "whatsapp_template": "new_job_matches",
     "whatsapp_lang": "en",
@@ -483,6 +504,7 @@
       "Zeta",
       "Zluri",
       "Zuddl"
-    ]
+    ],
+    "exclude_frontline": true
   }
 }
