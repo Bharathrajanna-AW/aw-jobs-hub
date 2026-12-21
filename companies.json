@@ -505,6 +505,7 @@
       "Zluri",
       "Zuddl"
     ],
-    "exclude_frontline": true
+    "exclude_frontline": true,
+    "push_public_key": "BAk88VNUpGH1J9w-FjUyJ-WCbsOuS49nugdrDwPYR7emww5Aj36GPx25e9JHwktMfXrufYppl8Q7iWlGxqt8Q1w"
   }
 }

@@ -1250,6 +1250,53 @@ def send_alerts(st, res):
     print(f"Alerts: {sent_e} emails, {sent_w} WhatsApp messages sent" + (f", {failed} failed" if failed else ""))
     return f"{sent_e} emails, {sent_w} WhatsApp" + (f", {failed} failed" if failed else "")
 
+def send_pushes(st, res, went_public, new_today):
+    """Phone notifications for people who installed the app and turned on job alerts (free: standard web push, no per-message cost).
+    AW Students: their job agent's new matches (or today's new roles they see first). Free members: roles that opened to everyone today."""
+    key, svc = os.environ.get("VAPID_PRIVATE_KEY", "").strip(), os.environ.get("SUPABASE_SERVICE_KEY", "").strip()
+    if not (key and st.get("push_public_key") and svc and st.get("supabase_url")): return "off"
+    try: from pywebpush import webpush, WebPushException
+    except Exception: print("::warning::Phone alerts are set up but the pywebpush library is missing (check the workflow file)"); return "library missing"
+    sb = SB(st["supabase_url"], svc)
+    try: subs = sb.all("push_subscriptions?select=id,user_id,endpoint,p256dh,auth,last_push,fails")
+    except Exception as e:
+        if "push_subscriptions" in str(e) or "404" in str(e): return "table not set up yet"
+        raise
+    if not subs: return "on, nobody has turned them on yet"
+    uids = sorted({x["user_id"] for x in subs if x.get("user_id")}); email = {}
+    for k in range(0, len(uids), 100):
+        for p in sb.call("GET", f"profiles?select=id,email&id=in.({','.join(uids[k:k + 100])})") or []: email[p["id"]] = (p.get("email") or "").strip().lower()
+    members = {(m.get("email") or "").strip().lower() for m in sb.all("members?select=email")}
+    new_by = (res or {}).get("new_by") or {}
+    hub = (st.get("hub_url") or "https://jobs.analyticswallah.com").rstrip("/"); link = hub + "/?src=push#jobs"
+    tr = {}
+    for j in went_public: tr[j["vertical"]] = tr.get(j["vertical"], 0) + 1
+    top = [t for t, _ in sorted(tr.items(), key=lambda x: -x[1]) if t not in ("Other", "Internships")][:2]
+    n_pub = len(went_public); sent = gone = failed = 0
+    for x in subs:
+        if x.get("last_push") == TODAY: continue   # at most one notification a day
+        uid = x.get("user_id"); mem = email.get(uid, "") in members; mine = new_by.get(uid) or []
+        if mem and mine:
+            m = sorted(mine, key=lambda y: -y["score"]); n = len(m)
+            msg = {"title": f"{n} new job{'s' if n > 1 else ''} match you today", "body": f"{m[0]['title']} at {m[0]['company']} ({m[0]['score']}% match)" + (f" and {n - 1} more" if n > 1 else ""), "tag": "aw-matches"}
+        elif mem and new_today:
+            msg = {"title": f"{new_today:,} new roles posted today", "body": "As an AW Student you see them a week before everyone else.", "tag": "aw-new"}
+        elif not mem and n_pub:
+            msg = {"title": f"{n_pub:,} roles opened to everyone today", "body": (f"Including {' and '.join(top)} roles. " if top else "") + "Tap to see them before they fill up.", "tag": "aw-new"}
+        else: continue
+        msg["url"] = link
+        try:
+            webpush(subscription_info={"endpoint": x["endpoint"], "keys": {"p256dh": x["p256dh"], "auth": x["auth"]}}, data=json.dumps(msg),
+                    vapid_private_key=key, vapid_claims={"sub": hub}, ttl=12 * 3600, timeout=20)
+            sent += 1; sb.call("PATCH", f"push_subscriptions?id=eq.{x['id']}", {"last_push": TODAY, "fails": 0}, prefer="return=minimal")
+        except WebPushException as e:
+            code = getattr(getattr(e, "response", None), "status_code", 0) or 0
+            if code in (404, 410) or (x.get("fails") or 0) >= 4: sb.call("DELETE", f"push_subscriptions?id=eq.{x['id']}", prefer="return=minimal"); gone += 1   # the phone turned them off or the app was removed
+            else: failed += 1; sb.call("PATCH", f"push_subscriptions?id=eq.{x['id']}", {"fails": (x.get("fails") or 0) + 1}, prefer="return=minimal")
+        except Exception as e: failed += 1; print("  ! phone alert failed:", str(e)[:80])
+    print(f"Phone alerts: {sent} sent" + (f", {gone} removed (app uninstalled or alerts turned off)" if gone else "") + (f", {failed} failed" if failed else ""))
+    return f"{sent} sent" + (f", {failed} failed" if failed else "")
+
 PROBLEMS = []   # anything here turns the GitHub run red (and GitHub emails you)
 def main():
     cfg = json.load(open("companies.json")); st = cfg.get("settings", {}); MAX = st.get("max_years", 30)
@@ -1354,7 +1401,7 @@ def main():
     seen.update({hk(norm(c["company"], c["title"])): c["firstSeen"] for c in curated})
     data = {"updated": NOW.strftime("%d %b %Y, %I:%M %p IST"), "today": TODAY, "count": len(jobs), "newToday": new_today, "jobs": jobs, "seen": seen,
             "skillList": [[n, pat, grp] for n, pat, grp in SKILLS],   # the page uses this for the skill picker and resume reading
-            "config": {k: st.get(k, "") for k in ("aw_url", "ga4_id", "club_url", "supabase_url", "supabase_anon_key", "priority_group_url", "recent_days", "club_members", "social_proof_min", "startups")}}
+            "config": {k: st.get(k, "") for k in ("aw_url", "ga4_id", "club_url", "supabase_url", "supabase_anon_key", "priority_group_url", "recent_days", "club_members", "social_proof_min", "startups", "push_public_key")}}
 
     # Sign-in mode: public page = preview; free accounts = full board; AW students = full + early access + picks + prep kits
     hub = st.get("hub_url", "")
@@ -1428,6 +1475,8 @@ def main():
                            "weekAll": sum(1 for j in public + early if (j["posted"] or j["firstSeen"]) >= week_ago)})
         went_public = (NOW - timedelta(days=ed)).strftime("%Y-%m-%d")
         club_fresh = [j for j in public if fresh(j) == went_public]   # early-access roles reach the AW Club when they go public
+        try: PUSH_TXT = send_pushes(st, AGENT_RESULT, club_fresh, sum(1 for j in early if fresh(j) == TODAY))
+        except Exception as e: PUSH_TXT = "failed"; print("::warning::Phone alerts step failed:", repr(e)[:150])
         club_all, club_total = recent, len(recent)   # WhatsApp posts only point to recent roles
         if st.get("club_post_links", "hub") == "hub":          # AW Club post links to the board, so every applicant signs up
             link = lambda j: f"{hub.rstrip('/')}/#job={j['id']}"
@@ -1469,6 +1518,7 @@ def main():
                f"- Companies with no roles today that had 10+ before: {', '.join(went_quiet) if went_quiet else 'none'}",
                f"- Job agent: {agent_txt}",
                f"- Alerts: {locals().get('ALERTS_TXT', 'off')}",
+               f"- Phone alerts: {locals().get('PUSH_TXT', 'off')}",
                f"- Job descriptions for resume tailoring: {locals().get('JT_TXT', 'off')}",
                f"- Google search pages: {locals().get('SEO_N', 0)} written" + ("" if locals().get("SPLIT") else " (fast loading is off until the new timer file and page are both uploaded)"),
                f"- Workday sites only partly read: {'; '.join(f'{n} {g} of {e or chr(63)}' for n, g, e in WD_SHORT) if WD_SHORT else 'none'}"]

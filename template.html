@@ -14,7 +14,15 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#fbfbfd">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230071e3'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='900' font-size='15' fill='white' text-anchor='middle'%3EAW%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0071e3">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AW Jobs">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
@@ -220,6 +228,17 @@ button,input,select{font:inherit;color:inherit}
 .btn-white:hover{box-shadow:0 8px 24px rgba(0,0,0,.18)}
 
 /* Footer */
+.app-btn{display:inline-flex;align-items:center;gap:5px;background:#eef5ff;color:#0071e3;border:1px solid rgba(0,113,227,.28)}.app-btn:hover{background:#e1eeff}
+@media(max-width:760px){.nav-links .app-btn{display:none!important}}   /* phones: the install card at the top of the page does this job */
+.appcard-wrap .appcard{margin:12px auto 0}
+.appcard{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;background:linear-gradient(135deg,#eef5ff,#fff);border:1px solid rgba(0,113,227,.22);border-radius:18px}
+.appcard img{width:44px;height:44px;border-radius:11px;flex:none;box-shadow:0 2px 8px rgba(0,80,200,.25)}
+.appcard .ac-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.appcard .ac-t b{font-size:15px;letter-spacing:-.01em}.appcard .ac-t span{font-size:13px;color:#6e6e73;line-height:1.35}
+.appcard .btn{flex:none;white-space:nowrap}.appcard .ac-x{flex:none;border:0;background:none;color:#8e8e93;font-size:16px;padding:6px;cursor:pointer;border-radius:8px}.appcard .ac-x:hover{background:rgba(0,0,0,.05)}
+@media(max-width:520px){.appcard{flex-wrap:wrap}.appcard .ac-t{flex-basis:calc(100% - 100px)}.appcard .btn{margin-left:56px}}
+.ios-steps{margin:6px 0 4px;padding:0;list-style:none;display:grid;gap:12px}.ios-steps li{display:flex;gap:12px;align-items:center;font-size:15px}
+.ios-steps i{flex:none;width:30px;height:30px;border-radius:50%;background:#0071e3;color:#fff;font-style:normal;font-weight:700;display:grid;place-items:center}
+.ios-steps svg{vertical-align:-4px}
 .suggest{margin:clamp(28px,4vw,44px) auto 0;max-width:760px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px 22px}
 .suggest h2{font-size:20px;margin:0 0 4px;letter-spacing:-.02em}.suggest p{margin:0 0 14px;color:var(--muted,#6e6e73);font-size:14.5px}
 .sg-row{display:grid;grid-template-columns:1fr 1.6fr auto;gap:8px}.sg-row input{min-width:0;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:15px;background:#fff}
@@ -1026,12 +1045,22 @@ body.dopen{overflow:hidden}
       <a class="hide-sm hide-md" href="#plans" id="plansLink" hidden>Plans</a>
       <a class="hide-sm club-link" id="clubBtn" href="https://chat.whatsapp.com/DPtoJSrsLSu0IbDagfuJz5" target="_blank" rel="noopener"><span class="wa-dot" aria-hidden="true"></span>AW Club</a>
       <button class="btn btn-sm stu-btn" id="stuBtn" type="button" aria-label="Become an AW Student" title="Become an AW Student"><svg class="stu-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.6l-5.4 2.9 1.1-6.1L3.2 9.2l6.1-.8z"/></svg><span class="stu-l">Become an AW Student</span><span class="stu-s">AW Student</span></button>
+      <button class="btn btn-sm app-btn" id="appBtn" type="button" hidden aria-label="Install the AW Jobs app"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 7.5v7m-3-3 3 3 3-3"/></svg><span>App</span></button>
       <button class="btn btn-ghost btn-sm" id="signInBtn" hidden>Sign in</button>
       <button class="avatar" id="avatarBtn" hidden aria-label="Your account"></button>
     </div>
     <div class="umenu" id="umenu" role="menu"></div>
   </div>
 </nav>
+
+<div class="container appcard-wrap">
+  <div class="appcard" id="appCard" hidden>
+    <img src="/icons/icon-192.png" alt="" width="44" height="44">
+    <div class="ac-t"><b id="acH">Get the AW Jobs app</b><span id="acP">Opens straight to today's jobs from your home screen.</span></div>
+    <button class="btn btn-primary btn-sm" id="acBtn" type="button">Install</button>
+    <button class="ac-x" id="acX" type="button" aria-label="Hide this">✕</button>
+  </div>
+</div>
 
 <header class="hero container visitor-only" id="top">
   <div class="hero-main">
@@ -1380,6 +1409,17 @@ body.dopen{overflow:hidden}
   <p>Ready to paste into your AW Students WhatsApp group. These roles reach free accounts once they're 7 days old.</p>
   <textarea class="prio" id="prioText" readonly></textarea>
   <div class="sheet-foot"><span style="display:flex;gap:16px"><button class="linkish" data-close="prioSheet">Close</button><button class="linkish" id="prioCopy">Copy text</button></span><button class="btn btn-primary" id="prioWa">Share on WhatsApp</button></div>
+</div>
+<div class="sheet" id="iosSheet" role="dialog" aria-modal="true" aria-labelledby="iosH">
+  <h3 id="iosH">Add AW Jobs to your home screen</h3>
+  <p>On iPhone and iPad it takes three taps in Safari:</p>
+  <ol class="ios-steps">
+    <li><i>1</i><span>Tap the <b>Share</b> button <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0071e3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Share icon"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> at the bottom (or top) of Safari.</span></li>
+    <li><i>2</i><span>Scroll down and tap <b>Add to Home Screen</b>.</span></li>
+    <li><i>3</i><span>Tap <b>Add</b>. Then open <b>AW Jobs</b> from your home screen and turn on job alerts there.</span></li>
+  </ol>
+  <p class="fhint">Using Chrome on iPhone? Tap the Share button next to the address bar, then Add to Home Screen.</p>
+  <div class="sheet-foot"><span></span><button class="btn btn-primary" data-close="iosSheet">Got it</button></div>
 </div>
 <div class="sheet tall tl" id="tlSheet" role="dialog" aria-modal="true" aria-labelledby="tlH">
   <div id="tlBody"></div>
@@ -2927,14 +2967,15 @@ function onAct(e){
 }
 addEventListener("scroll",()=>$("nav").classList.toggle("scrolled",scrollY>8),{passive:true});
 // ================= Sign-in =================
-const SHEETS = ["authSheet","profSheet","upSheet","trkSheet","prepSheet","prioSheet","tlSheet","fnSheet"];
+const SHEETS = ["authSheet","profSheet","upSheet","trkSheet","prepSheet","prioSheet","tlSheet","fnSheet","iosSheet"];
 function showSheet(id,on){ $(id).classList.toggle("show",on); $("authBg").classList.toggle("show", SHEETS.some(x=>$(x).classList.contains("show"))); }
 document.addEventListener("click",e=>{ const c=e.target.closest("[data-close]"); if(c) showSheet(c.dataset.close,false); });
 addEventListener("keydown",e=>{ if(e.key==="Escape") ["upSheet","trkSheet","prepSheet","prioSheet","authSheet","tlSheet","fnSheet"].forEach(x=>showSheet(x,false)); });
 function openAuth(why){ pending = why; const n = DATA.total||jobs.length;
   $("authH").textContent = why==="apply" ? "Sign up free to apply" : why==="job" ? "Sign up free to see this role" : why==="save" ? "Sign up free to save jobs" : why==="skills" ? "Sign up free to match your skills"
-    : why==="foryou" ? "Sign up free to get jobs picked for you" : why==="report" ? "Sign up free to see the full hiring report" : why==="older" ? "Sign up free to see older open roles" : "Create your free account in 30 seconds";
+    : why==="foryou" ? "Sign up free to get jobs picked for you" : why==="report" ? "Sign up free to see the full hiring report" : why==="older" ? "Sign up free to see older open roles" : why==="alerts" ? "Sign up free to get job alerts" : "Create your free account in 30 seconds";
   $("authP").innerHTML = `You get <b>${LIMIT()} free job applications every day</b>, search across every public job, and save the ones you like. Upgrade any time for your own job agent.${socialLine()?` <span class="sp">${esc(socialLine())}.</span>`:""}`;
+  if((matchMedia("(display-mode: standalone)").matches || navigator.standalone === true) && /iphone|ipad|ipod/i.test(navigator.userAgent) && !$("iosAuthHint")) $("authP").insertAdjacentHTML("afterend", '<p class="fhint" id="iosAuthHint">After you pick your Google account, tap <b>Done</b> at the top if you are not brought back to the app on your own.</p>');
   showSheet("authSheet",true); track("login_prompt",{reason:why}); }
 $("authBg").addEventListener("click",()=>{ if($("profSheet").classList.contains("show")) return; SHEETS.forEach(x=>showSheet(x,false)); });
 $("signInBtn").addEventListener("click",()=>openAuth("nav"));
@@ -2945,6 +2986,59 @@ $("googleBtn").addEventListener("click",async()=>{
   const {error} = await sb.auth.signInWithOAuth({provider:"google", options:{redirectTo: location.origin + location.pathname}});
   if(error) toast("Couldn't start Google sign-in. Please try again.");
 });
+// ---- The app: install AW Jobs from the browser, and job alerts on this phone (free web notifications) ----
+var IS_APP = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+var IS_IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+var PUSH_OK = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && !!CFG.push_public_key;
+var installEvt = null, swReg = null, pushOn = false;   // "var": safe even if the page draws the account menu early
+if("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").then(r => { swReg = r; return r.pushManager ? r.pushManager.getSubscription() : null; })
+  .then(sub => { pushOn = !!sub; drawAppCard(); if(user) drawUser(); }).catch(()=>{});
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; drawAppCard(); if(user) drawUser(); });
+addEventListener("appinstalled", () => { installEvt = null; track("app_installed", {}); toast("AW Jobs is on your home screen."); drawAppCard(); });
+if(IS_APP) track("app_open", {});
+function acHidden(k){ try{ return localStorage.getItem("awjh-ac-" + k) === "1"; }catch(e){ return false; } }
+function drawAppCard(){
+  const ab = $("appBtn"); if(ab) ab.hidden = !(!IS_APP && (installEvt || IS_IOS));   // the top-bar "App" button: wherever installing is possible
+  const c = $("appCard"); if(!c) return; let mode = "";
+  if(!IS_APP && (installEvt || IS_IOS) && !acHidden("install")) mode = "install";
+  else if(PUSH_OK && !pushOn && Notification.permission !== "denied" && (IS_APP || !IS_IOS) && !acHidden("push")) mode = "push";
+  c.hidden = !mode; c.dataset.mode = mode;
+  if(mode === "install"){ $("acH").textContent = "Get the AW Jobs app"; $("acP").textContent = "Opens straight to today's jobs from your home screen. Free, no " + (IS_IOS ? "App" : "Play") + " Store needed.";
+    $("acBtn").textContent = (IS_IOS && !installEvt) ? "How to install" : "Install"; }
+  if(mode === "push"){ $("acH").textContent = "Get new-job alerts on this phone";
+    $("acP").textContent = isMember ? "A notification each morning when your job agent finds new matches." : "A notification each morning when new roles open to everyone.";
+    $("acBtn").textContent = user ? "Turn on" : "Sign in to turn on"; }
+}
+async function installApp(){
+  if(installEvt){ installEvt.prompt(); const r = await installEvt.userChoice.catch(() => ({})); track("app_install_prompt", {outcome: r.outcome || ""}); installEvt = null; drawAppCard(); }
+  else { showSheet("iosSheet", true); track("app_install_help", {}); }
+}
+$("acBtn").addEventListener("click", () => { const m = $("appCard").dataset.mode;
+  if(m === "install") installApp(); else if(m === "push"){ if(!user) return openAuth("alerts"); pushToggle(true); } });
+$("appBtn").addEventListener("click", () => { track("app_btn", {}); installApp(); });
+$("acX").addEventListener("click", () => { try{ localStorage.setItem("awjh-ac-" + $("appCard").dataset.mode, "1"); }catch(e){} $("appCard").hidden = true; });
+const b64u = t => { const b = atob((t + "=".repeat((4 - t.length % 4) % 4)).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(b, ch => ch.charCodeAt(0)); };
+async function pushToggle(on){
+  if(!PUSH_OK || !sb || !user) return;
+  try{
+    const reg = swReg || await navigator.serviceWorker.ready;
+    if(on){
+      const perm = await Notification.requestPermission();
+      if(perm !== "granted"){ toast("Notifications are blocked for AW Jobs. You can allow them in your phone's settings."); drawAppCard(); return; }
+      const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64u(CFG.push_public_key)});
+      const k = sub.toJSON().keys || {};
+      await sb.from("push_subscriptions").delete().eq("endpoint", sub.endpoint);   // this phone may have been linked to an earlier sign-in
+      const {error} = await sb.from("push_subscriptions").insert({endpoint: sub.endpoint, p256dh: k.p256dh, auth: k.auth});
+      if(error) throw error;
+      pushOn = true; toast("Done. You'll get a notification when new jobs arrive."); track("push_on", {member: isMember ? 1 : 0});
+    } else {
+      const sub = await reg.pushManager.getSubscription();
+      if(sub){ await sb.from("push_subscriptions").delete().eq("endpoint", sub.endpoint); await sub.unsubscribe(); }
+      pushOn = false; toast("Job alerts on this phone are off."); track("push_off", {});
+    }
+  }catch(e){ toast("Couldn't change job alerts right now. Please try again."); }
+  drawAppCard(); drawUser();
+}
 $("sgForm").addEventListener("submit", async e=>{
   e.preventDefault();
   const company = $("sgName").value.trim().replace(/\s+/g," "), url = $("sgUrl").value.trim();
@@ -2996,7 +3090,7 @@ function drawWelcome(){
     `${newFor?`<span>🆕 ${N(newFor)} new in the last day</span>`:""}${isMember ? `<button class="w-agent ${profile&&profile.agent_on?"on":"off"}" data-agent>${profile&&profile.agent_on?"🤖 Job agent on":"🤖 Set up your job agent"}</button>` : `<button class="w-agent lock" data-agent>🔒 Job agent · AW Students</button>`}<a class="w-rep" href="/report"><i></i>New: hiring report →</a></div>`;
 }
 function drawUser(){
-  drawWelcome();
+  drawWelcome(); drawAppCard();
   $("bnMeL").textContent = user ? "Me" : "Sign in";
   const mo = document.querySelector('#sort option[value="match"]'); if(mo) mo.textContent = (GATED && !isMember) ? "Best match for me ⭐ AW students" : "Best match for me";
   $("signInBtn").hidden = !GATED || !!user; $("avatarBtn").hidden = !user; $("stuBtn").hidden = isMember || (!user && window.innerWidth < 760 && GATED);
@@ -3005,6 +3099,7 @@ function drawUser(){
   const nm = (profile&&profile.name) || (user.user_metadata||{}).full_name || user.email;
   $("avatarBtn").innerHTML = esc(initials(nm)) + (isMember?'<span class="star">⭐</span>':"");
   $("umenu").innerHTML = `<div class="who">${esc(nm)}</div><div class="em">${esc(user.email||"")}</div>${isMember?'<div class="mem">⭐ AW Student</div>':""}
+    ${(!IS_APP && (installEvt || IS_IOS)) ? '<button data-u="install">📲 Install the AW Jobs app</button>' : ""}${(PUSH_OK && (IS_APP || !IS_IOS)) ? `<button data-u="push">${pushOn ? "🔕 Turn off job alerts on this phone" : "🔔 Job alerts on this phone"}</button>` : ""}
     ${isMember?`<button data-u="tracker">📋 My tracker (${Object.keys(tracker).length})</button><button data-u="priority">📣 Today's priority post</button>${CFG.priority_group_url?`<a href="${esc(CFG.priority_group_url)}" target="_blank" rel="noopener">⭐ AW Students WhatsApp group</a>`:""}`
       :`<button data-u="upsell">⭐ Get AW Student perks</button>`}
     <button data-u="profile">Edit my details</button><button data-u="skills">${isMember?"🤖 My job agent":"🔒 Job agent (AW Students)"}</button><button data-u="toolkit">${isMember?"📄 ATS resume toolkit":"🔒 ATS resume toolkit (AW Students)"}</button><a href="/report">📊 Hiring report</a><a href="${esc(WA_CLUB)}" target="_blank" rel="noopener">Join AW Club</a><button data-u="out">Sign out</button>`;
@@ -3015,6 +3110,7 @@ $("umenu").addEventListener("click",async e=>{ const b=e.target.closest("button[
   if(b.dataset.u==="profile") openProfile(); else if(b.dataset.u==="skills") openSheet();
   else if(b.dataset.u==="toolkit") openToolkit("");
   else if(b.dataset.u==="tracker") openTracker(); else if(b.dataset.u==="priority") openPriority(); else if(b.dataset.u==="upsell") openUpsell("menu");
+  else if(b.dataset.u==="install") installApp(); else if(b.dataset.u==="push") pushToggle(!pushOn);
   else { await sb.auth.signOut(); try{ localStorage.removeItem("awjh-saved"); localStorage.removeItem("awjh-skills"); Object.keys(localStorage).filter(k=>k.startsWith("awjh-resume")).forEach(k=>localStorage.removeItem(k)); }catch(e){} location.reload(); } });
 function drawCmp(){ $("cmpBody").innerHTML = planRows().map(([t,f,a])=>`<tr><td>${t}</td><td class="${f==="–"?"n":f==="✓"?"y":""}">${f}</td><td class="y">${a}</td></tr>`).join(""); }
 function openUpsell(why){ drawCmp();
