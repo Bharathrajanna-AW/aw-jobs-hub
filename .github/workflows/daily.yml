@@ -41,6 +41,9 @@ jobs:
       - uses: actions/setup-python@v6
         if: steps.fresh.outputs.skip != 'true'
         with: { python-version: "3.12" }
+      - name: Install the phone-alerts helper
+        if: steps.fresh.outputs.skip != 'true'
+        run: pip install --quiet "pywebpush==2.0.3" || echo "::warning::The phone-alerts helper could not be installed today; the board still builds."
       - name: Read job sites and build the board
         if: steps.fresh.outputs.skip != 'true'
         run: python build.py
@@ -49,6 +52,7 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}          # only needed when email alerts are switched on
           WHATSAPP_TOKEN: ${{ secrets.WHATSAPP_TOKEN }}          # only needed when WhatsApp alerts are switched on
           WHATSAPP_PHONE_ID: ${{ secrets.WHATSAPP_PHONE_ID }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}    # phone alerts for the installed app (free web push)
       - name: Save updated board
         if: always() && steps.fresh.outputs.skip != 'true'   # save whatever was built, even when a problem turned the run red
         run: |
