@@ -1,8 +1,8 @@
 /* AW Jobs Hub app helper.
    - The job board is always loaded fresh from the internet; the saved copy is only used when the phone is offline.
    - Shows the morning job-alert notifications and opens the board when one is tapped. */
-const SAVE = "awjobs-v1";
-const KEEP = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/badge-96.png", "/icons/icon.svg"];
+const SAVE = "awjobs-v2";
+const KEEP = ["/", "/manifest.webmanifest", "/app-icon-192.png", "/app-icon-512.png", "/app-badge-96.png", "/app-icon.svg"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(SAVE).then(c => c.addAll(KEEP)).catch(() => {}));
@@ -16,7 +16,7 @@ self.addEventListener("fetch", e => {
   if (r.method !== "GET") return;
   const u = new URL(r.url);
   if (u.origin !== location.origin) return;                      // sign-in, saving, fonts: straight to the internet
-  if (u.pathname.startsWith("/icons/")) { e.respondWith(caches.match(r).then(m => m || fetch(r))); return; }
+  if (/^\/(app-icon|app-badge|apple-touch-icon|favicon-32)/.test(u.pathname)) { e.respondWith(caches.match(r).then(m => m || fetch(r))); return; }
   if (r.mode === "navigate" || /\.(json|html)$/.test(u.pathname) || u.pathname === "/") {
     e.respondWith(fetch(r).then(res => {                          // fresh first
       if (res.ok && res.type === "basic") { const copy = res.clone(); caches.open(SAVE).then(c => c.put(r, copy)); }
@@ -29,7 +29,7 @@ self.addEventListener("push", e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data ? e.data.text() : "" }; }
   e.waitUntil(self.registration.showNotification(d.title || "AW Jobs Hub", {
-    body: d.body || "New jobs are waiting for you.", icon: "/icons/icon-192.png", badge: "/icons/badge-96.png",
+    body: d.body || "New jobs are waiting for you.", icon: "/app-icon-192.png", badge: "/app-badge-96.png",
     tag: d.tag || "aw-jobs", data: { url: d.url || "/?src=push#jobs" }
   }));
 });
