@@ -1,12 +1,12 @@
 📊 What India's top employers are hiring for: December 2026
 
-I looked at 17,261 open roles from 343 companies' official career pages (as of 22 Dec 2026).
+I looked at 19,040 open roles from 345 companies' official career pages (as of 23 Dec 2026).
 
-🔥 Most-asked skills: Communication 32% · Python 19% · DevOps 16% · Cloud 16% · Supply Chain 15%
-🎓 Freshers: 2,628 open roles. Most openings at Wipro, HCLTech, Amazon.
+🔥 Most-asked skills: Communication 33% · Python 18% · Cloud 17% · DevOps 17% · Supply Chain 16%
+🎓 Freshers: 2,689 open roles. Most openings at Wipro, HCLTech, EY.
    Skills freshers are asked for: Communication, Excel, Risk & Compliance, Supply Chain
-📍 Most jobs: Bengaluru (7,172), Hyderabad (2,514), Delhi NCR (2,217), Pune (2,200)
-📈 Rising since November: Excel (+2.0 pts), Customer Support (+1.9 pts), HR & Recruitment (+0.8 pts)
+📍 Most jobs: Bengaluru (7,826), Hyderabad (2,715), Delhi NCR (2,627), Pune (2,298)
+📈 Rising since November: Excel (+2.8 pts), Accounting (+2.7 pts), HR & Recruitment (+1.5 pts)
 
 Full report, by career track and city (free): https://jobs.analyticswallah.com/report?src=linkedin-report
 
