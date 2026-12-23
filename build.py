@@ -1250,7 +1250,20 @@ def send_alerts(st, res):
     print(f"Alerts: {sent_e} emails, {sent_w} WhatsApp messages sent" + (f", {failed} failed" if failed else ""))
     return f"{sent_e} emails, {sent_w} WhatsApp" + (f", {failed} failed" if failed else "")
 
-def send_pushes(st, res, went_public, new_today):
+PUSH_HOURS = (7, 22)   # phone alerts go out only between 7 AM and 10 PM India time; a board built at night waits for the morning
+def push_info(went_public, new_today):
+    """The day's numbers for the free members' alert (no personal details: safe to save with the board)."""
+    tr = {}
+    for j in went_public: tr[j["vertical"]] = tr.get(j["vertical"], 0) + 1
+    return {"day": TODAY, "pub": len(went_public), "top": [t for t, _ in sorted(tr.items(), key=lambda x: -x[1]) if t not in ("Other", "Internships")][:2], "newToday": new_today}
+def todays_matches(st):
+    """Each AW Student's job-agent picks found today, read back from Supabase (used by the morning alerts-only run)."""
+    key = os.environ.get("SUPABASE_SERVICE_KEY", "").strip(); out = {}
+    if not key: return out
+    for m in SB(st["supabase_url"], key).all(f"matches?select=user_id,title,company,score&found_on=eq.{TODAY}"):
+        out.setdefault(m["user_id"], []).append({"title": m.get("title") or "", "company": m.get("company") or "", "score": m.get("score") or 0})
+    return out
+def send_pushes(st, new_by, info):
     """Phone notifications for people who installed the app and turned on job alerts (free: standard web push, no per-message cost).
     AW Students: their job agent's new matches (or today's new roles they see first). Free members: roles that opened to everyone today."""
     key, svc = os.environ.get("VAPID_PRIVATE_KEY", "").strip(), os.environ.get("SUPABASE_SERVICE_KEY", "").strip()
@@ -1267,12 +1280,9 @@ def send_pushes(st, res, went_public, new_today):
     for k in range(0, len(uids), 100):
         for p in sb.call("GET", f"profiles?select=id,email&id=in.({','.join(uids[k:k + 100])})") or []: email[p["id"]] = (p.get("email") or "").strip().lower()
     members = {(m.get("email") or "").strip().lower() for m in sb.all("members?select=email")}
-    new_by = (res or {}).get("new_by") or {}
+    new_by = new_by or {}; top = info.get("top") or []; n_pub = info.get("pub") or 0; new_today = info.get("newToday") or 0
     hub = (st.get("hub_url") or "https://jobs.analyticswallah.com").rstrip("/"); link = hub + "/?src=push#jobs"
-    tr = {}
-    for j in went_public: tr[j["vertical"]] = tr.get(j["vertical"], 0) + 1
-    top = [t for t, _ in sorted(tr.items(), key=lambda x: -x[1]) if t not in ("Other", "Internships")][:2]
-    n_pub = len(went_public); sent = gone = failed = 0
+    sent = gone = failed = 0
     for x in subs:
         if x.get("last_push") == TODAY: continue   # at most one notification a day
         uid = x.get("user_id"); mem = email.get(uid, "") in members; mine = new_by.get(uid) or []
@@ -1475,8 +1485,13 @@ def main():
                            "weekAll": sum(1 for j in public + early if (j["posted"] or j["firstSeen"]) >= week_ago)})
         went_public = (NOW - timedelta(days=ed)).strftime("%Y-%m-%d")
         club_fresh = [j for j in public if fresh(j) == went_public]   # early-access roles reach the AW Club when they go public
-        try: PUSH_TXT = send_pushes(st, AGENT_RESULT, club_fresh, sum(1 for j in early if fresh(j) == TODAY))
-        except Exception as e: PUSH_TXT = "failed"; print("::warning::Phone alerts step failed:", repr(e)[:150])
+        data["pushInfo"] = push_info(club_fresh, sum(1 for j in early if fresh(j) == TODAY)); data["pushDone"] = ""
+        if PUSH_HOURS[0] <= NOW.hour < PUSH_HOURS[1]:
+            try: PUSH_TXT = send_pushes(st, (AGENT_RESULT or {}).get("new_by"), data["pushInfo"])
+            except Exception as e: PUSH_TXT = "failed: " + repr(e)[:120]; print("::warning::Phone alerts step failed:", repr(e)[:150])
+            if not PUSH_TXT.startswith(("failed", "library")): data["pushDone"] = TODAY
+        else: PUSH_TXT = f"waiting: the board was built at {NOW.strftime('%I:%M %p')}; alerts go out after {PUSH_HOURS[0]} AM"; print("Phone alerts:", PUSH_TXT)
+        data["pushStatus"] = f"{NOW.strftime('%d %b %I:%M %p')}: {PUSH_TXT}"
         club_all, club_total = recent, len(recent)   # WhatsApp posts only point to recent roles
         if st.get("club_post_links", "hub") == "hub":          # AW Club post links to the board, so every applicant signs up
             link = lambda j: f"{hub.rstrip('/')}/#job={j['id']}"
@@ -1542,4 +1557,18 @@ def write_whatsapp(fresh, all_jobs, total, hub, link=None, file="whatsapp_post.t
               "Join The AW Club for daily updates: https://chat.whatsapp.com/DPtoJSrsLSu0IbDagfuJz5"]
     open(file, "w", encoding="utf-8").write("\n".join(lines))
 
-if __name__ == "__main__": main()
+def alerts_only():
+    """Run by the workflow after 7 AM when today's board was built at night: sends today's phone alerts, changes nothing else."""
+    st = json.load(open("companies.json")).get("settings", {}); data = json.load(open("jobs.json"))
+    info = data.get("pushInfo") or {}
+    if data.get("today") != TODAY or info.get("day") != TODAY or data.get("pushDone") == TODAY: print("Phone alerts: nothing to send now"); return
+    try: txt = send_pushes(st, todays_matches(st), info)
+    except Exception as e: txt = "failed: " + repr(e)[:120]; print("::warning::Phone alerts step failed:", repr(e)[:150])
+    if not txt.startswith(("failed", "library")): data["pushDone"] = TODAY
+    data["pushStatus"] = f"{NOW.strftime('%d %b %I:%M %p')}: {txt}"
+    json.dump(data, open("jobs.json", "w"), ensure_ascii=False, indent=1)
+    with open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a") as f: f.write(f"Phone alerts: {txt}\n")
+
+if __name__ == "__main__":
+    if "--alerts-only" in sys.argv: alerts_only()
+    else: main()
