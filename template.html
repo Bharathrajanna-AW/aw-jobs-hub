@@ -697,6 +697,10 @@ body{overflow-x:clip}
 
 /* ================= board redesign (Nov 2026) ================= */
 body.signed .visitor-only{display:none}
+/* returning students: while the saved sign-in is checked, don't flash the signed-out screen */
+body.auth-wait .visitor-only, body.auth-wait #signInBtn, body.auth-wait #appCard{display:none!important}
+body.auth-wait #welcome{display:block!important;min-height:120px;background:linear-gradient(90deg,#f2f6fc 25%,#e7eef9 50%,#f2f6fc 75%);background-size:200% 100%;animation:awWait 1.2s linear infinite;border-radius:20px}
+@keyframes awWait{to{background-position:-200% 0}}
 .hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 12px}
 .gbtn.hero-g{padding:13px 22px;font-size:16px;font-weight:600;box-shadow:0 6px 20px rgba(0,113,227,.14);border-color:var(--blue-line)}
 .hero-cta .btn-ghost{padding:12px 20px;font-size:15px}
@@ -3227,10 +3231,16 @@ async function onSignedIn(session){
   try{ localStorage.removeItem("awjh-pending"); }catch(e){}
 }
 if(GATED){
+  // A phone that is already signed in keeps its sign-in in local storage; skip the signed-out screen while it is checked
+  const savedSignIn = (() => { try{ const ref = new URL(CFG.supabase_url).hostname.split(".")[0]; return !!localStorage.getItem("sb-" + ref + "-auth-token"); }catch(e){ return false; } })();
+  const authDone = () => document.body.classList.remove("auth-wait");
+  if(sb && savedSignIn){ document.body.classList.add("auth-wait"); setTimeout(authDone, 8000); }
   drawUser();
-  if(sb){ sb.auth.getSession().then(({data})=>{ if(data && data.session) onSignedIn(data.session);
-      else if(NEXT==="report") setTimeout(()=>openAuth("report"),400);
-      else if(state.jid && !jobs.some(j=>j.id===state.jid && j.url)) setTimeout(()=>openAuth("job"),400); });
+  if(sb){ sb.auth.getSession().then(({data})=>{
+      if(data && data.session){ onSignedIn(data.session).finally(authDone); return; }
+      authDone();
+      if(NEXT==="report") setTimeout(()=>openAuth("report"),400);
+      else if(state.jid && !jobs.some(j=>j.id===state.jid && j.url)) setTimeout(()=>openAuth("job"),400); }).catch(authDone);
     sb.auth.onAuthStateChange((ev, session)=>{ if(session && (ev==="SIGNED_IN"||ev==="INITIAL_SESSION")) onSignedIn(session); }); }
 }
 if(BOARD_P) BOARD_P.then(d=>{
