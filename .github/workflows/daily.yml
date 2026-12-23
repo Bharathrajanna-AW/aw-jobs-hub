@@ -6,6 +6,9 @@ on:
     - cron: "47 22 * * *"   # 4:17 AM IST
     - cron: "17 0 * * *"    # 5:47 AM IST
     - cron: "23 1 * * *"    # 6:53 AM IST
+    # Phone-alert tries: if the board was built in the night, these send its alerts after 7 AM (otherwise they stop in seconds).
+    - cron: "55 1 * * *"    # 7:25 AM IST
+    - cron: "43 2 * * *"    # 8:13 AM IST
     # Catch-up tries. If the morning runs were late, or a job site was closed for maintenance, these finish the job.
     # When today's board is already built they stop in a few seconds.
     - cron: "7 4 * * *"     # 9:37 AM IST
@@ -37,12 +40,19 @@ jobs:
         if: github.event_name == 'schedule'
         run: |
           today=$(TZ=Asia/Kolkata date +%F)
-          if grep -q "\"today\": \"$today\"" jobs.json; then echo "skip=true" >> "$GITHUB_OUTPUT"; echo "Today's board ($today) is already built. Nothing to do." >> "$GITHUB_STEP_SUMMARY"; fi
+          hour=$(TZ=Asia/Kolkata date +%-H)
+          if grep -q "\"today\": \"$today\"" jobs.json; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            # the board was built in the night: send this morning's phone alerts now (7 AM to 10 PM only)
+            if grep -q "\"pushInfo\"" jobs.json && ! grep -q "\"pushDone\": \"$today\"" jobs.json && [ "$hour" -ge 7 ] && [ "$hour" -lt 22 ]; then
+              echo "alerts=true" >> "$GITHUB_OUTPUT"; echo "Today's board ($today) is already built. Sending this morning's phone alerts." >> "$GITHUB_STEP_SUMMARY"
+            else echo "Today's board ($today) is already built. Nothing to do." >> "$GITHUB_STEP_SUMMARY"; fi
+          fi
       - uses: actions/setup-python@v6
-        if: steps.fresh.outputs.skip != 'true'
+        if: steps.fresh.outputs.skip != 'true' || steps.fresh.outputs.alerts == 'true'
         with: { python-version: "3.12" }
       - name: Install the phone-alerts helper
-        if: steps.fresh.outputs.skip != 'true'
+        if: steps.fresh.outputs.skip != 'true' || steps.fresh.outputs.alerts == 'true'
         run: pip install --quiet "pywebpush==2.0.3" || echo "::warning::The phone-alerts helper could not be installed today; the board still builds."
       - name: Read job sites and build the board
         if: steps.fresh.outputs.skip != 'true'
@@ -53,6 +63,19 @@ jobs:
           WHATSAPP_TOKEN: ${{ secrets.WHATSAPP_TOKEN }}          # only needed when WhatsApp alerts are switched on
           WHATSAPP_PHONE_ID: ${{ secrets.WHATSAPP_PHONE_ID }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}    # phone alerts for the installed app (free web push)
+      - name: Send this morning's phone alerts
+        if: steps.fresh.outputs.alerts == 'true'
+        run: |
+          python build.py --alerts-only
+          git config user.name "AW Job Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add jobs.json
+          git diff --staged --quiet || git commit -m "Phone alerts sent"
+          git pull --rebase -X theirs
+          git push || (git pull --rebase -X theirs && git push)
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
       - name: Save updated board
         if: always() && steps.fresh.outputs.skip != 'true'   # save whatever was built, even when a problem turned the run red
         run: |
