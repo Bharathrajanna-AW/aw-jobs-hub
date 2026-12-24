@@ -380182,8 +380182,8 @@
   ],
   "newToday": 123
  },
- "pushDone": "",
- "pushStatus": "24 Dec 01:28 AM: waiting: the board was built at 01:28 AM; alerts go out after 7 AM",
+ "pushDone": "2026-12-24",
+ "pushStatus": "24 Dec 08:25 AM: 3 sent",
  "companyCounts": {
   "Dow": 29,
   "Accenture": 169,
