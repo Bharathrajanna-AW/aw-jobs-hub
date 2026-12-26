@@ -372640,8 +372640,8 @@
   ],
   "newToday": 24
  },
- "pushDone": "",
- "pushStatus": "26 Dec 01:20 AM: waiting: the board was built at 01:20 AM; alerts go out after 7 AM",
+ "pushDone": "2026-12-26",
+ "pushStatus": "26 Dec 08:08 AM: 3 sent",
  "companyCounts": {
   "Cisco": 237,
   "S&P Global": 55,
