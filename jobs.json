@@ -381158,8 +381158,8 @@
   ],
   "newToday": 127
  },
- "pushDone": "",
- "pushStatus": "31 Dec 02:50 AM: waiting: the board was built at 02:50 AM; alerts go out after 7 AM",
+ "pushDone": "2026-12-31",
+ "pushStatus": "31 Dec 08:34 AM: 4 sent",
  "companyCounts": {
   "Accenture": 240,
   "Fiserv": 14,
