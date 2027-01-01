@@ -358682,8 +358682,8 @@
   ],
   "newToday": 64
  },
- "pushDone": "",
- "pushStatus": "01 Jan 02:25 AM: waiting: the board was built at 02:25 AM; alerts go out after 7 AM",
+ "pushDone": "2027-01-01",
+ "pushStatus": "01 Jan 08:44 AM: 4 sent",
  "companyCounts": {
   "Deutsche Bank": 154,
   "Mastercard": 43,
