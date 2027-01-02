@@ -1,12 +1,12 @@
 📊 What India's top employers are hiring for: January 2027
 
-I looked at 16,013 open roles from 339 companies' official career pages (as of 01 Jan 2027).
+I looked at 15,939 open roles from 338 companies' official career pages (as of 02 Jan 2027).
 
-🔥 Most-asked skills: Communication 32% · Python 18% · Cloud 17% · Supply Chain 17% · DevOps 16%
-🎓 Freshers: 2,292 open roles. Most openings at Wipro, HCLTech, EY.
+🔥 Most-asked skills: Communication 32% · Python 18% · Cloud 17% · Supply Chain 16% · DevOps 16%
+🎓 Freshers: 2,297 open roles. Most openings at HCLTech, Wipro, EY.
    Skills freshers are asked for: Communication, Excel, Risk & Compliance, Accounting
-📍 Most jobs: Bengaluru (6,640), Delhi NCR (2,275), Hyderabad (2,253), Pune (1,921)
-📈 Rising since December: Communication (+0.3 pts), Embedded & VLSI (+0.3 pts), SQL (+0.3 pts)
+📍 Most jobs: Bengaluru (6,614), Delhi NCR (2,265), Hyderabad (2,219), Pune (1,911)
+📈 Rising since December: Embedded & VLSI (+0.3 pts), SQL (+0.2 pts), Web Development (+0.2 pts)
 
 Full report, by career track and city (free): https://jobs.analyticswallah.com/report?src=linkedin-report
 
